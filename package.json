@@ -1,0 +1,28 @@
+{
+  "name": "wedding-journal",
+  "version": "4.0.0",
+  "private": true,
+  "description": "婚礼记 · Cloudflare Pages + D1 + R2 婚礼筹备工作台与电子请柬",
+  "scripts": {
+    "test": "node build/run-tests.js",
+    "test:cov": "c8 --reporter=text-summary --reporter=text node build/run-tests.js",
+    "e2e": "node build/test_params_e2e.js && node build/test_album_fix.js",
+    "test:server": "node build/test_invite.js && node build/test_admin.js && node build/test_upload.js && node build/test_security.js && node build/test_media.js",
+    "test:browser": "node build/test_cf.js && node build/test_http.js && node build/test_online.js && node build/test_guest.js && node build/test_share.js && node build/test_qr.js && node build/test_media_ui.js && node build/test_guest_upload.js",
+    "preview": "node build/serve.js",
+    "build:invite": "node build/build-invite-site.js",
+    "sync:i18n": "node build/sync-i18n.js",
+    "check:i18n": "node build/sync-i18n.js --check",
+    "lint": "node build/lint.js && node build/sync-i18n.js --check"
+  },
+  "devDependencies": {
+    "c8": "^12.0.0",
+    "jsdom": "^24.1.3",
+    "jsqr": "^1.4.0",
+    "playwright": "^1.66.0",
+    "playwright-core": "^1.66.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

@@ -1,0 +1,53 @@
+name: E2E (wrangler pages dev + Playwright)
+
+# 在真实 Worker 运行时 + 真实浏览器里跑请柬注入/古风题字端到端验证
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Prepare local D1 schema
+        run: |
+          npx --yes wrangler@4 d1 execute wedding-journal --local --persist-to .wrangler/e2e-state --file=./schema.sql
+      - name: Start wrangler pages dev
+        run: |
+          cat > .dev.vars <<'EOF'
+          BOOTSTRAP_TOKEN=e2e-bootstrap-token-0123456789
+          ADMIN_TOKEN=e2e-admin-token-0123456789
+          EOF
+          nohup npx --yes wrangler@4 pages dev public --port 8799 --persist-to .wrangler/e2e-state > /tmp/wrangler.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8799/api/health >/dev/null 2>&1; then echo "server up"; exit 0; fi
+            sleep 2
+          done
+          echo "server failed to start"; tail -100 /tmp/wrangler.log; exit 1
+      - name: Run browser E2E
+        env:
+          E2E_BOOTSTRAP_TOKEN: e2e-bootstrap-token-0123456789
+        run: |
+          node build/test_params_e2e.js
+          node build/test_album_fix.js
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-shots
+          path: build/shots
+          if-no-files-found: ignore
+      - name: Server log on failure
+        if: failure()
+        run: tail -150 /tmp/wrangler.log || true

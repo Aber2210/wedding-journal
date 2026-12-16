@@ -1,0 +1,1010 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>婚礼数据后台 · Krist & Moana</title>
+<script src="./assets/vendor/echarts.min.js"></script>
+<script src="./assets/vendor/echarts-gl.min.js"></script>
+<style>
+  :root{
+    --bg:#F7F4F3; --card:#FFFFFF; --card-soft:#FBF8F7; --border:#E9E0DE;
+    --ink:#3D3335; --sub:#8C7F81; --accent:#A96A70; --accent-2:#C98A8E;
+    --accent-soft:rgba(201,138,142,.12); --gold:#C9A063; --ok:#5B8A72;
+    --shadow:0 10px 30px -18px rgba(90,50,55,.25);
+    --radius:14px;
+  }
+  body.dark{
+    --bg:#161215; --card:#1F1A1D; --card-soft:#241E22; --border:#302830;
+    --ink:#F0E6E7; --sub:#9C8B8E; --accent:#E3B7BC; --accent-2:#D9A5A9;
+    --accent-soft:rgba(227,183,188,.1); --gold:#D9B87F; --ok:#8AB79D;
+    --shadow:0 10px 30px -18px rgba(0,0,0,.6);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:14px; min-height:100vh;
+    transition:background .3s, color .3s}
+  .card, .side, .topbar, .gate-card, .kpi{transition:background .3s, border-color .3s}   /* R5:主题切换平滑过渡 */
+  button{font-family:inherit; cursor:pointer}
+  a{color:inherit; text-decoration:none}
+  svg{flex:none}
+
+  /* ============ 登录门 ============ */
+  .gate{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:50}
+  .gate-card{width:min(92vw,400px); background:var(--card); border:1px solid var(--border);
+    border-radius:18px; padding:44px 38px; text-align:center; box-shadow:var(--shadow)}
+  .gate-logo{width:52px; height:52px; border-radius:16px; margin:0 auto 18px; display:flex;
+    align-items:center; justify-content:center; color:#fff; font-size:22px;
+    background:linear-gradient(135deg, var(--accent-2), var(--accent))}
+  .gate-card h1{font-size:1.15rem; letter-spacing:.06em; margin-bottom:6px}
+  .gate-card p{font-size:.72rem; color:var(--sub); letter-spacing:.28em; margin-bottom:26px}
+  .gate-card input{width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:10px;
+    background:var(--card-soft); color:var(--ink); font-size:15px; outline:none; margin-bottom:14px;
+    transition:border-color .2s}
+  .gate-card input:focus{border-color:var(--accent-2)}
+  .btn-primary{width:100%; padding:12px; border:none; border-radius:10px; color:#fff; font-size:.9rem;
+    letter-spacing:.2em; background:linear-gradient(135deg, var(--accent-2), var(--accent));
+    transition:opacity .2s}
+  .btn-primary:active{opacity:.85}
+
+  /* ============ 布局骨架 ============ */
+  .shell{display:none; min-height:100vh}
+  .side{position:fixed; left:0; top:0; bottom:0; width:232px; z-index:30; display:flex; flex-direction:column;
+    background:var(--card); border-right:1px solid var(--border); padding:20px 14px; transition:transform .25s}
+  .brand{display:flex; align-items:center; gap:10px; padding:4px 8px 18px; border-bottom:1px solid var(--border); margin-bottom:14px}
+  .brand .logo{width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:15px; background:linear-gradient(135deg, var(--accent-2), var(--accent))}
+  .brand b{display:block; font-size:.92rem; letter-spacing:.04em}
+  .brand i{display:block; font-style:normal; font-size:.6rem; color:var(--sub); letter-spacing:.22em; margin-top:2px}
+  .side nav{flex:1; overflow:auto}
+  .nav-group{font-size:.62rem; color:var(--sub); letter-spacing:.24em; padding:16px 10px 6px}
+  .nav-item{display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px; color:var(--sub);
+    font-size:.86rem; cursor:pointer; transition:background .15s, color .15s; border:none; background:none; width:100%; text-align:left}
+  .nav-item:hover{background:var(--accent-soft); color:var(--ink)}
+  .nav-item.on{background:var(--accent-soft); color:var(--accent); font-weight:600}
+  .side-foot{border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:2px}
+  .main{margin-left:232px; min-height:100vh; display:flex; flex-direction:column}
+
+  /* ============ 顶栏 ============ */
+  .topbar{position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:14px;
+    padding:14px 26px; background:var(--bg);
+    background:color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter:blur(10px); border-bottom:1px solid var(--border)}
+  .menu-btn{display:none; border:1px solid var(--border); background:var(--card); color:var(--ink);
+    width:36px; height:36px; border-radius:9px; font-size:15px}
+  .search{flex:1; min-width:0; max-width:460px; display:flex; align-items:center; gap:8px; position:relative;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:0 12px; height:38px; color:var(--sub)}
+  .search input{flex:1; border:none; outline:none; background:none; color:var(--ink); font-size:.86rem}
+  .search kbd{font-size:.64rem; border:1px solid var(--border); border-radius:5px; padding:2px 6px; color:var(--sub)}
+  .top-ops{margin-left:auto; flex:none; display:flex; align-items:center; gap:9px}
+  .icon-btn{width:36px; height:36px; border-radius:9px; border:1px solid var(--border); background:var(--card);
+    color:var(--sub); display:flex; align-items:center; justify-content:center; transition:color .2s, border-color .2s}
+  .icon-btn:hover{color:var(--accent); border-color:var(--accent-2)}
+  .icon-btn.spin svg{animation:rot 1s linear infinite}
+  .icon-btn.pulse{box-shadow:0 0 0 4px var(--accent-soft)}   /* R6:60s 自动刷新呼吸提示 */
+  @media (prefers-reduced-motion:reduce){ .icon-btn.spin svg, .icon-btn.pulse{animation:none; box-shadow:none} }
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .avatar{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:.8rem; font-weight:600; background:linear-gradient(135deg, var(--accent-2), var(--accent))}
+
+  /* ============ 内容区 ============ */
+  .content{padding:26px; max-width:1160px; width:100%; margin:0 auto; flex:1}
+  .view-head{margin-bottom:22px}
+  .view-head h1{font-size:1.35rem; letter-spacing:.02em}
+  .view-head p{font-size:.8rem; color:var(--sub); margin-top:5px}
+  .view-head .head-row{display:flex; align-items:flex-end; justify-content:space-between; gap:14px; flex-wrap:wrap}
+  .btn{padding:9px 18px; border-radius:9px; border:1px solid var(--border); background:var(--card);
+    color:var(--ink); font-size:.8rem; display:inline-flex; align-items:center; gap:7px; transition:border-color .2s, color .2s}
+  .btn:hover{border-color:var(--accent-2); color:var(--accent)}
+  .btn.fill{background:linear-gradient(135deg, var(--accent-2), var(--accent)); color:#fff; border:none}
+  .btn.fill:hover{opacity:.9; color:#fff}
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:14px; margin-bottom:20px}
+  .kpi{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px;
+    display:flex; justify-content:space-between; align-items:flex-start; box-shadow:var(--shadow)}
+  .kpi .l{font-size:.78rem; color:var(--sub)}
+  .kpi .n{font-size:2.1rem; font-weight:700; letter-spacing:.01em; margin-top:8px; font-variant-numeric:tabular-nums}
+  .kpi .t{font-size:.68rem; color:var(--sub); margin-top:2px}
+  .kpi .ic{width:38px; height:38px; border-radius:10px; background:var(--accent-soft); color:var(--accent);
+    display:flex; align-items:center; justify-content:center}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; box-shadow:var(--shadow); margin-bottom:18px}
+  .card-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+  .card-head h3{font-size:.95rem; font-weight:600}
+  .card-head .sub{font-size:.72rem; color:var(--sub)}
+  .chart{height:300px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+  .grid2 .card{margin-bottom:0}
+  /* 3D 地图容器（Tencent Maps GL JS 倾斜视角） */
+  .geo-split{position:relative}
+  .geo-bar-wrap{margin-top:14px; position:relative}
+  .geo-map-3d{width:100%; height:420px; border-radius:10px; overflow:hidden;
+    border:1px solid var(--border); background:var(--card-soft)}
+  @media (max-width:980px){ .geo-map-3d{height:340px} }
+  .pie-row{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:980px){ .pie-row{grid-template-columns:1fr} }
+  .map-mode-on{border-color:var(--accent-2); color:var(--accent); font-weight:600}
+  @media (max-width:980px){ .grid2{grid-template-columns:1fr} }
+
+  /* ============ 表格 ============ */
+  table{width:100%; border-collapse:collapse; font-size:.82rem}
+  td,th{border-bottom:1px solid var(--border); padding:9px 12px; text-align:left; vertical-align:top}
+  th{color:var(--sub); font-weight:600; font-size:.72rem; letter-spacing:.08em; white-space:nowrap}
+  th.sortable{cursor:pointer; user-select:none}
+  th.sortable:hover{color:var(--accent)}
+  th .arr{font-size:.6rem; opacity:.75; margin-left:2px}
+  .ua-raw{color:var(--sub); font-size:.68rem; opacity:.85; margin-top:2px; max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  tbody tr:hover{background:var(--card-soft)}
+  .tbl-wrap{max-height:480px; overflow:auto; border:1px solid var(--border); border-radius:10px}
+  .tbl-wrap table{border-collapse:separate; border-spacing:0}
+  .tbl-wrap thead th{position:sticky; top:0; background:var(--card-soft); z-index:1}
+  .empty-tip{padding:44px; text-align:center; color:var(--sub); font-size:.82rem; letter-spacing:.1em}
+  .pager{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; flex-wrap:wrap; font-size:.8rem}
+  .pager-info{color:var(--sub)}
+  .pager-buttons{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+  .pager-buttons button,.pager-buttons span{padding:4px 10px; border:1px solid var(--border); background:var(--card);
+    color:var(--ink); cursor:pointer; font-size:.76rem; border-radius:7px}
+  .pager-buttons button:hover{border-color:var(--accent-2)}
+  .pager-buttons button:disabled{opacity:.4; cursor:not-allowed}
+  .pager-buttons .cur{background:linear-gradient(135deg, var(--accent-2), var(--accent)); color:#fff; border:none; font-weight:600}
+  .pager-buttons .dots{border:none; background:none; color:var(--sub)}
+  .tag{display:inline-block; font-size:.68rem; padding:2px 9px; border-radius:20px; letter-spacing:.06em}
+  .tag.yes{background:rgba(91,138,114,.14); color:var(--ok)}
+  .tag.no{background:var(--accent-soft); color:var(--accent)}
+
+  /* ============ 实时动态 ============ */
+  .feed-list{max-height:520px; overflow:auto; display:flex; flex-direction:column; gap:9px; padding-right:4px}
+  .feed-list.small{max-height:300px}
+  .feed-item{display:flex; gap:11px; padding:11px 13px; border:1px solid var(--border);
+    border-radius:10px; background:var(--card-soft); font-size:.82rem; line-height:1.55}
+  .feed-item .bar{width:4px; border-radius:4px; background:var(--border); flex:none}
+  .feed-item.rsvp .bar{background:linear-gradient(var(--accent-2), var(--accent))}
+  .feed-item .kind{font-size:.62rem; letter-spacing:.16em; color:#fff; background:var(--sub);
+    padding:2px 8px; border-radius:8px; align-self:flex-start}
+  .feed-item.rsvp .kind{background:linear-gradient(135deg, var(--accent-2), var(--accent))}
+  .feed-item .body{flex:1; min-width:0}
+  .feed-item .meta{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
+  .feed-item .who{font-weight:600}
+  .feed-item .time{color:var(--sub); font-size:.72rem; font-variant-numeric:tabular-nums}
+  .feed-item .msg{color:var(--sub); margin-top:3px; word-break:break-word}
+  .feed-item .ip{color:var(--sub); font-size:.7rem; opacity:.8}
+
+  /* ============ 设置 ============ */
+  .settings .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:16px}
+  .settings label{font-size:.82rem; color:var(--sub); min-width:88px}
+  .settings input[type=text]{flex:1; min-width:220px; padding:11px 13px; border:1px solid var(--border);
+    border-radius:9px; outline:none; font-size:.86rem; background:var(--card-soft); color:var(--ink);
+    transition:border-color .2s}
+  .settings input[type=text]:focus{border-color:var(--accent-2)}
+  .settings textarea{flex:1; min-width:220px; width:100%; border:1px solid var(--border); border-radius:9px;
+    outline:none; font-size:.86rem; font-family:inherit; resize:vertical; padding:11px 13px;
+    background:var(--card-soft); color:var(--ink); transition:border-color .2s}
+  .settings textarea:focus{border-color:var(--accent-2)}
+  .settings select{padding:11px; border:1px solid var(--border); border-radius:9px; outline:none;
+    font-size:.86rem; background:var(--card-soft); color:var(--ink)}
+  .settings .tip{font-size:.74rem; color:var(--sub)}
+  .check{display:flex; align-items:center; gap:7px; font-size:.82rem; color:var(--ink); cursor:pointer}
+  .check input{width:auto; accent-color:var(--accent)}
+
+  .toast{position:fixed; bottom:26px; left:50%; transform:translateX(-50%); background:var(--accent);
+    color:#fff; padding:10px 26px; font-size:.84rem; letter-spacing:.1em; border-radius:10px;
+    opacity:0; transition:opacity .4s; pointer-events:none; z-index:99; box-shadow:var(--shadow)}
+  .toast.on{opacity:1}
+
+  .side-mask{display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:25}
+  @media (max-width:900px){
+    .side{transform:translateX(-105%)}
+    .side.open{transform:none}
+    .side-mask.on{display:block}
+    .main{margin-left:0}
+    .menu-btn{display:flex; align-items:center; justify-content:center}
+    .search kbd{display:none}
+    .content{padding:18px 14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">❤</div>
+    <h1>Krist &amp; Moana</h1>
+    <p>WEDDING · CONSOLE</p>
+    <input type="password" id="tokIn" placeholder="请输入管理 Token" onkeydown="if(event.key==='Enter')enter()" />
+    <button class="btn-primary" onclick="enter()">进 入 后 台</button>
+  </div>
+</div>
+
+<div class="shell" id="shell">
+  <div class="side-mask" id="sideMask" onclick="toggleSide(false)"></div>
+  <aside class="side" id="side">
+    <div class="brand">
+      <span class="logo">❤</span>
+      <div><b>Krist &amp; Moana</b><i>WEDDING CONSOLE</i></div>
+    </div>
+    <nav id="nav">
+      <div class="nav-group">总览 OVERVIEW</div>
+      <button class="nav-item on" data-view="dashboard" onclick="switchView('dashboard')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        数据总览
+      </button>
+      <div class="nav-group">分析 ANALYTICS</div>
+      <button class="nav-item" data-view="trends" onclick="switchView('trends')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+        访问趋势
+      </button>
+      <button class="nav-item" data-view="geo" onclick="switchView('geo')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.1-7-11a7 7 0 0 1 14 0c0 5.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        地理与出席
+      </button>
+      <div class="nav-group">明细 RECORDS</div>
+      <button class="nav-item" data-view="rsvp" onclick="switchView('rsvp')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21C7 16.5 3 13.2 3 9.3 3 6.4 5.2 4 8 4c1.6 0 3.1.8 4 2 0.9-1.2 2.4-2 4-2 2.8 0 5 2.4 5 5.3 0 3.9-4 7.2-9 11.7z"/></svg>
+        祝福名单
+      </button>
+      <button class="nav-item" data-view="visits" onclick="switchView('visits')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        访问明细
+      </button>
+      <button class="nav-item" data-view="feed" onclick="switchView('feed')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        实时动态
+      </button>
+      <!-- 推送设置入口已移除：服务端没有 /api/config 与 /api/push-* 接口，
+           保留入口只会让"保存成功"变成假提示。 -->
+    </nav>
+    <div class="side-foot">
+      <a class="nav-item" href="/" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+        查看请柬
+      </a>
+      <button class="nav-item" onclick="logout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        退出登录
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" onclick="toggleSide()">☰</button>
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="q" placeholder="搜索姓名 / IP / 留言 / UA…" oninput="onSearch(this.value)" />
+        <kbd>/</kbd>
+      </div>
+      <div class="top-ops">
+        <button class="icon-btn" id="refreshBtn" onclick="refreshAll(true)" title="立即刷新">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="切换深色 / 浅色"></button>
+        <div class="avatar" title="管理员">K</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 数据总览 -->
+      <section class="view" id="view-dashboard">
+        <div class="view-head">
+          <h1>数据总览</h1>
+          <p>请柬访问与宾客祝福实时汇总 · 每 60 秒自动刷新</p>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="card">
+          <div class="card-head"><h3>近 48 小时访问</h3><span class="sub" id="lastVisit">—</span></div>
+          <div class="chart" id="chHour"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>最近动态</h3><button class="btn" onclick="switchView('feed')">查看全部 →</button></div>
+          <div class="feed-list small" id="feedMini"></div>
+        </div>
+      </section>
+
+      <!-- 访问趋势 -->
+      <section class="view" id="view-trends" hidden>
+        <div class="view-head"><h1>访问趋势</h1><p>按小时 / 按日的访问量走势</p></div>
+        <div class="card">
+          <div class="card-head"><h3>按日访问趋势</h3><span class="sub">全部历史</span></div>
+          <div class="chart" id="chDay"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>近 48 小时访问</h3><span class="sub">逐小时</span></div>
+          <div class="chart" id="chHour2"></div>
+        </div>
+      </section>
+
+      <!-- 地理与出席 -->
+      <section class="view" id="view-geo" hidden>
+        <div class="view-head"><h1>地理与出席</h1><p>访客来自哪里 · 谁会到现场</p></div>
+        <div class="card">
+          <div class="card-head">
+            <h3>访客地理分布 · 3D 地图</h3>
+          </div>
+          <div class="geo-split">
+            <div class="chart" id="chGeo3D" style="height:420px"></div>
+          </div>
+          <div class="geo-bar-wrap">
+            <div class="chart" id="chGeo" style="height:220px"></div>
+          </div>
+        </div>
+        <div class="pie-row">
+          <div class="card">
+            <div class="card-head"><h3>出席比率</h3><span class="sub">确认出席 vs 无法出席</span></div>
+            <div class="chart" id="chAttendPie" style="height:300px"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>出席意向 · 按日统计</h3><span class="sub">分段柱：下段=出席人数，上段=未出席人数</span></div>
+            <div class="chart" id="chAttend" style="height:300px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 祝福名单 -->
+      <section class="view" id="view-rsvp" hidden>
+        <div class="view-head">
+          <div class="head-row">
+            <div><h1>祝福名单</h1><p>宾客的祝福与出席意向（最新在前）</p></div>
+            <a class="btn" id="dlRsvp" href="#" download>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              导出 RSVP CSV
+            </a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table id="rsvpTbl">
+              <thead><tr>
+                <th class="sortable" onclick="sortTbl('rsvp','time')">时间<span class="arr" id="arr-rsvp-time"></span></th>
+                <th class="sortable" onclick="sortTbl('rsvp','name')">姓名<span class="arr" id="arr-rsvp-name"></span></th>
+                <th>出席</th>
+                <th class="sortable" onclick="sortTbl('rsvp','count')">人数<span class="arr" id="arr-rsvp-count"></span></th>
+                <th>留言</th>
+                <th>IP</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="pager"><div class="pager-info rsvp-info"></div><div class="pager-buttons rsvp-pager"></div></div>
+        </div>
+      </section>
+
+      <!-- 访问明细 -->
+      <section class="view" id="view-visits" hidden>
+        <div class="view-head">
+          <div class="head-row">
+            <div><h1>访问明细</h1><p>每一次打开请柬的记录（最新在前）</p></div>
+            <a class="btn" id="dlVisit" href="#" download>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              导出访问 CSV
+            </a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table id="visitTbl">
+              <thead><tr>
+                <th class="sortable" onclick="sortTbl('visit','time')">时间<span class="arr" id="arr-visit-time"></span></th>
+                <th>IP</th>
+                <th>设备 / 浏览器</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="pager"><div class="pager-info visit-info"></div><div class="pager-buttons visit-pager"></div></div>
+        </div>
+      </section>
+
+      <!-- 实时动态 -->
+      <section class="view" id="view-feed" hidden>
+        <div class="view-head"><h1>实时动态</h1><p>访问 + 祝福合并流（最新在前 · 60 秒自动刷新）</p></div>
+        <div class="card"><div class="feed-list" id="feedList"></div></div>
+      </section>
+
+      <!-- 推送设置视图已移除：缺少对应服务端接口 -->
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var TOKEN = "";
+var charts = {};                 /* id -> echarts 实例（懒初始化） */
+var chartInited = {};
+var state = { visits: [], rsvps: [], feed: [], visitPage: 0, rsvpPage: 0, view: "dashboard" };
+var lastData = null, lastGeo = null, lastFeed = [];
+var Q = "";                      /* 顶栏搜索词 */
+/* 软冷却：5 次错误后 60 秒冷却期（不持久化，刷新即重置） */
+var loginAttempts = 0;
+var loginLockUntil = 0;
+
+var ICONS = {
+  eye: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  heart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21C7 16.5 3 13.2 3 9.3 3 6.4 5.2 4 8 4c1.6 0 3.1.8 4 2 0.9-1.2 2.4-2 4-2 2.8 0 5 2.4 5 5.3 0 3.9-4 7.2-9 11.7z"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg>',
+  users: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>',
+  sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+};
+
+function toast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  setTimeout(function(){ t.classList.remove("on"); }, 2200);
+}
+
+/* ---------- 登录 ---------- */
+function enter(){
+  var now = Date.now();
+  if(now < loginLockUntil){
+    toast("试太多次，请等 " + Math.ceil((loginLockUntil - now)/1000) + " 秒"); return;
+  }
+  var v = document.getElementById("tokIn").value.trim();
+  if(!v){ return; }
+  TOKEN = v;
+  fetch("/api/stats?token=" + encodeURIComponent(TOKEN))
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(){ localStorage.setItem("wed-admin-token", TOKEN); loginAttempts = 0; loginLockUntil = 0; boot(); })
+    .catch(function(){
+      loginAttempts++;
+      if(loginAttempts >= 5){
+        loginLockUntil = Date.now() + 60*1000;
+        toast("已 5 次错误，冷却 60 秒后重试（刷新页面可立即重试）");
+      } else {
+        toast("Token 校验失败（剩 " + (5 - loginAttempts) + " 次）");
+      }
+    });
+}
+function logout(){ localStorage.removeItem("wed-admin-token"); location.reload(); }
+
+/* ---------- 主题 ---------- */
+function isDark(){ return document.body.classList.contains("dark"); }
+function applyThemeBtn(){
+  document.getElementById("themeBtn").innerHTML = isDark() ? ICONS.sun : ICONS.moon;
+}
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+  try{ localStorage.setItem("wed-admin-dark", isDark() ? "1" : "0"); }catch(e){}
+  applyThemeBtn();
+  /* 主题切换后重建图表（配色跟随 CSS 变量） */
+  Object.keys(charts).forEach(function(id){ try{ charts[id].dispose(); }catch(e){} });
+  charts = {}; chartInited = {};
+  if(document.getElementById("shell").style.display !== "none"){
+    ensureCharts(state.view);          /* 重新初始化当前视图的图表并渲染 */
+  }
+  if(lastFeed.length) renderFeed(lastFeed);
+}
+(function(){
+  try{ if(localStorage.getItem("wed-admin-dark") === "1") document.body.classList.add("dark"); }catch(e){}
+})();
+
+/* ---------- 视图切换 ---------- */
+var VIEW_CHARTS = {
+  dashboard: ["chHour"],
+  trends: ["chDay", "chHour2"],
+  geo: ["chGeo3D", "chGeo", "chAttendPie", "chAttend"],
+  rsvp: [], visits: [], feed: []
+};
+function switchView(v){
+  state.view = v;
+  ["dashboard","trends","geo","rsvp","visits","feed"].forEach(function(name){
+    document.getElementById("view-" + name).hidden = (name !== v);
+  });
+  var items = document.querySelectorAll(".nav-item[data-view]");
+  for(var i=0;i<items.length;i++){
+    items[i].classList.toggle("on", items[i].getAttribute("data-view") === v);
+  }
+  toggleSide(false);
+  ensureCharts(v);
+  if(v === "rsvp" || v === "visits"){ renderTables(); renderPagers(); }
+  if(v === "feed" && lastFeed.length){ renderFeed(lastFeed); }
+  if(v === "feed" && !lastFeed.length){ refreshAll(); }
+}
+function toggleSide(force){
+  var side = document.getElementById("side");
+  var mask = document.getElementById("sideMask");
+  var open = (force === undefined) ? !side.classList.contains("open") : force;
+  side.classList.toggle("open", open);
+  mask.classList.toggle("on", open);
+}
+
+/* ---------- 搜索过滤 ---------- */
+function onSearch(v){ Q = (v || "").trim().toLowerCase(); renderTables(); renderPagers(); if(lastFeed.length) renderFeed(lastFeed); }
+function hitQ(){
+  if(!Q) return true;
+  for(var i=0;i<arguments.length;i++){
+    if(String(arguments[i] || "").toLowerCase().indexOf(Q) >= 0) return true;
+  }
+  return false;
+}
+
+/* ---------- ECharts ---------- */
+function chartText(){ return isDark() ? "#9C8B8E" : "#8C7F81"; }
+function chartLine(){ return isDark() ? "#302830" : "#E9E0DE"; }
+function hexA(hex, a){
+  hex = hex.replace("#","");
+  if(hex.length === 3) hex = hex.split("").map(function(c){ return c+c; }).join("");
+  var r = parseInt(hex.substr(0,2),16), g = parseInt(hex.substr(2,2),16), b = parseInt(hex.substr(4,2),16);
+  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+}
+function PINK(){ return isDark() ? ["#E3B7BC","#D9A5A9","#C9A063","#8AB79D","#B8836F","#F0D3D6"] : ["#C98A8E","#A96A70","#E3B7BC","#C9A063","#9DB5A5","#D9A5A9"]; }
+function ensureCharts(view){
+  (VIEW_CHARTS[view] || []).forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    if(!charts[id]){
+      charts[id] = echarts.init(el);
+      chartInited[id] = true;
+    } else {
+      charts[id].resize();
+    }
+  });
+  if(lastData) render(lastData, lastGeo);
+}
+addEventListener("resize", function(){ Object.keys(charts).forEach(function(id){ charts[id].resize(); }); });
+
+/* ---------- 地图：ECharts-GL 真 3D 倾斜地图（本地 china.json，无外部 SDK / 无 key） ---------- */
+var mapReady = false;          /* china.json 是否已注册到 echarts */
+function registerMaps(){
+  fetch("./assets/maps/china.json")
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(json){
+      /* 过滤南海诸岛要素 + 剔除省要素内微小岛链（避免 3D 挤出时呈碎屑） */
+      json.features = (json.features || []).filter(function(f){
+        var n = f.properties && f.properties.name;
+        return n && n.indexOf("南海诸岛") < 0;
+      });
+      json.features.forEach(function(f){
+        var g = f.geometry; if(!g || !g.coordinates) return;
+        var keepPoly = function(poly){
+          var minx=180,maxx=-180,miny=90,maxy=-90;
+          poly[0].forEach(function(pt){
+            if(pt[0]<minx) minx=pt[0]; if(pt[0]>maxx) maxx=pt[0];
+            if(pt[1]<miny) miny=pt[1]; if(pt[1]>maxy) maxy=pt[1];
+          });
+          return (maxx-minx)>.7 || (maxy-miny)>.7;
+        };
+        if(g.type==="MultiPolygon"){ g.coordinates=g.coordinates.filter(keepPoly); }
+        else if(g.type==="Polygon" && !keepPoly(g.coordinates)){ g.coordinates=[[[[0,0],[0,0],[0,0]]]]; }
+      });
+      echarts.registerMap("china", json);
+      mapReady = true;
+      if(state.view==="geo") ensureCharts("geo");
+    })
+    .catch(function(){ mapReady = false; });
+}
+function initGeo3D(geoPoints){
+  var el = document.getElementById("chGeo3D");
+  if(!el) return;
+  if(!charts.chGeo3D){ charts.chGeo3D = echarts.init(el); }
+  if(!mapReady){
+    charts.chGeo3D.clear();
+    charts.chGeo3D.setOption({ title:{ text:"地图加载中…", left:"center", top:"middle",
+      textStyle:{ fontSize:12, color:chartText(), fontWeight:"normal" } } });
+    return;
+  }
+  var darkG = isDark();
+  /* 3D 倾斜地图：精简 8 色行政底盘（按省份索引循环上色，shading=color 确保色彩可见） */
+  var mapPalette = [
+    "#7B9FCF","#8FBFA8","#D4A574","#C98A9E","#9BB8D6",
+    "#BFA87A","#A89DBF","#CF9E8E"
+  ];
+  charts.chGeo3D.setOption({
+    tooltip:{ trigger:"item", formatter:function(p){
+      if(p.seriesType==="scatter3D"){ return p.name.split(" · ").pop() + "<br/>访问 " + p.value[2] + " 次"; }
+      if(p.seriesType==="map3D"){ return p.name; }
+      return "";
+    } },
+    geo3D:{
+      map:"china", roam:true, boxWidth:100, regionHeight:3,
+      viewControl:{ projection:"perspective", autoRotate:false, distance:130,
+        alpha:55, beta:0, minAlpha:20, maxAlpha:80 },
+      itemStyle:{
+        color:function(params){ return mapPalette[params.dataIndex % mapPalette.length]; },
+        borderColor: darkG ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.55)",
+        borderWidth:.8, opacity:1
+      },
+      emphasis:{ itemStyle:{ color:"#FF7A8A" }, label:{ show:false } },
+      light:{ main:{ intensity:1.2, shadow:false, alpha:30, beta:20 }, ambient:{ intensity:.65 } },
+      shading:"color",
+      label:{ show:false }
+    },
+    series:[{
+      type:"scatter3D", coordinateSystem:"geo3D", geo3DIndex:0,
+      symbol:"pin", symbolSize:function(val){ return 22 + (val[2]||1) * 1.4; },
+      itemStyle:{ color: darkG ? "#FF7A8A" : "#E05A6A" },
+      label:{ show:true, position:"top", distance:6,
+        formatter:function(p){ return p.name.split(" · ").pop() + " · " + p.value[2]; },
+        textStyle:{ fontSize:11, color: darkG ? "#FFF" : "#333",
+          backgroundColor: darkG ? "rgba(40,20,30,.82)" : "rgba(255,255,255,.88)",
+          borderColor: darkG ? "rgba(255,107,129,.5)" : "rgba(200,100,110,.4)",
+          borderWidth:1, padding:[2,6], borderRadius:3 } },
+      data: geoPoints.map(function(p){ return { name:p.name, value:[p.lon, p.lat, p.value] }; })
+    }]
+  }, true);
+}
+/* 右侧详情条形图多色盘（颜色区分各城市/海外） */
+var GEO_PALETTE = ["#C98A8E","#A96A70","#C9A063","#8AB79D","#D9A5A9","#7FA8C9","#B8836F","#8E5560","#E3B7BC","#6E8B74","#C9B063","#9A7FA8"];
+
+/* ---------- 渲染 ---------- */
+function render(data, geo){
+  lastData = data; lastGeo = geo;
+  var s = data.summary || {};
+  /* 明细数据必须最先赋值：旧顺序放在图表之后，地理图一旦抛错，
+     祝福名单与访问明细就永远是空表。 */
+  state.visits = (data.visits || []).slice().reverse();
+  state.rsvps = (data.rsvps || []).slice().reverse();
+  document.getElementById("kpis").innerHTML = [
+    ["total","累计访问","total",ICONS.eye],
+    ["uniqueIps","独立网段（已去标识）","total",ICONS.user],
+    ["rsvpCount","收到的祝福","blessings",ICONS.heart],
+    ["attendCount","确认出席","attending",ICONS.check],
+    ["guests","出席嘉宾","guests",ICONS.users]
+  ].map(function(kv){
+    return '<div class="kpi"><div><div class="l">' + kv[1] + '</div><div class="n">' + (s[kv[0]]||0) +
+      '</div><div class="t">' + kv[2] + '</div></div><div class="ic">' + kv[3] + '</div></div>';
+  }).join("");
+
+  /* 最近一次访问时间 */
+  var lastT = "—";
+  for(var i=data.visits.length-1; i>=0; i--){
+    if(data.visits[i] && data.visits[i].time){ lastT = "最近访问 " + data.visits[i].time; break; }
+  }
+  var lv = document.getElementById("lastVisit"); if(lv) lv.textContent = lastT;
+
+  /* 48 小时 / 按日 聚合 */
+  var hourMap = {}, dayMap = {};
+  data.visits.forEach(function(v){
+    var d = (v.time||"").slice(0,13); if(d) hourMap[d] = (hourMap[d]||0)+1;
+    var dd = (v.time||"").slice(0,10); if(dd) dayMap[dd] = (dayMap[dd]||0)+1;
+  });
+  var hours = Object.keys(hourMap).sort().slice(-48);
+  var hoursData = hours.map(function(h){ return [h.slice(5,13), hourMap[h]]; });
+  [["chHour"],["chHour2"]].forEach(function(pair){
+    var id = pair[0], c = charts[id];
+    if(!c) return;
+    c.setOption({
+      tooltip:{trigger:"axis", axisPointer:{type:"shadow"}},   /* R17 */
+      xAxis:{type:"category",data:hoursData.map(function(x){return x[0];}),
+        axisLabel:{fontSize:10,color:chartText()},axisLine:{lineStyle:{color:chartLine()}}},
+      yAxis:{type:"value",minInterval:1,axisLabel:{color:chartText()},splitLine:{lineStyle:{color:chartLine()}}},
+      series:[{type:"bar",data:hoursData.map(function(x){return x[1];}),barMaxWidth:16,
+        itemStyle:{color:isDark()?"#D9A5A9":"#C98A8E",borderRadius:[4,4,0,0]},
+        label:{show:!isDark(),position:"top",fontSize:9,color:chartText()}}],
+      grid:{left:36,right:12,top:26,bottom:44}
+    });
+  });
+  if(charts.chDay){
+    var days = Object.keys(dayMap).sort();
+    charts.chDay.setOption({
+      tooltip:{trigger:"axis", axisPointer:{type:"line"}},     /* R17 */
+      xAxis:{type:"category",data:days.map(function(d){return d.slice(5);}),
+        axisLabel:{fontSize:10,color:chartText()},axisLine:{lineStyle:{color:chartLine()}}},
+      yAxis:{type:"value",minInterval:1,axisLabel:{color:chartText()},splitLine:{lineStyle:{color:chartLine()}}},
+      series:[{type:"line",data:days.map(function(d){return dayMap[d];}),smooth:true,
+        lineStyle:{color:isDark()?"#E3B7BC":"#A96A70",width:2.5},itemStyle:{color:isDark()?"#D9A5A9":"#C98A8E"},
+        areaStyle:{color:isDark()?"rgba(227,183,188,.14)":"rgba(201,138,142,.18)"}}],
+      grid:{left:36,right:12,top:26,bottom:34}
+    });
+  }
+  /* ---------- 地理：ECharts-GL 3D 倾斜地图 + 下方竖向柱状图 ---------- */
+  /* 服务端返回 {name,count}，旧前端约定 {label,value}：这里统一，
+     否则 x.label.indexOf 会抛 TypeError 并中断整个 render()。 */
+  var rawItems = ((geo && geo.items) ? geo.items : []).map(function(x){
+    return { label: x.label != null ? x.label : (x.name || "未知"),
+             value: x.value != null ? x.value : (x.count || 0) };
+  }).slice(0, 12);
+  var rawPoints = (geo && geo.points) ? geo.points : [];
+  /* 海外聚合：非中国大陆城市统一计入「海外」 */
+  var cnItems = [], overseasN = 0;
+  rawItems.forEach(function(x){
+    if(x.label.indexOf("China · ") === 0){
+      cnItems.push({ label: x.label.replace("China · ", ""), value: x.value });
+    }
+    else overseasN += x.value;
+  });
+  var geoItems = cnItems.slice(0, 9);
+  if(overseasN > 0){ geoItems.push({ label: "海外", value: overseasN }); }
+  var geoPoints = rawPoints.filter(function(p){ return String(p.name||"").indexOf("China · ") === 0; });
+  /* 初始化 / 更新 ECharts-GL 3D 地图 */
+  initGeo3D(geoPoints);
+  /* 下方竖向柱状图（柱子向下生长；海外统一计为「海外」；GEO_PALETTE 渐变） */
+  if(charts.chGeo){
+    if(geoItems.length){
+      var geoTotal = geoItems.reduce(function(a, x){ return a + (x.value || 0); }, 0);
+      var geoAxisMax = Math.ceil(Math.max.apply(null, geoItems.map(function(x){ return x.value || 1; })) * 1.15);
+      var xData = geoItems.map(function(x){ return x.label; });
+      var gDark = isDark();
+      var barData = geoItems.map(function(x, i){
+        var base = (x.label === "海外") ? "#C9A063" : GEO_PALETTE[i % GEO_PALETTE.length];
+        return {
+          value: x.value,
+          itemStyle: {
+            borderRadius: [4, 4, 0, 0],
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: base },
+              { offset: 1, color: hexA(base, .40) }
+            ])
+          }
+        };
+      });
+      charts.chGeo.setOption({
+        tooltip:{ trigger:"axis", axisPointer:{ type:"shadow" },
+          formatter:function(items){ var it = items[0]; return it.name + "：" + it.value + " 次（" + (geoTotal ? Math.round(it.value / geoTotal * 100) : 0) + "%）"; } },
+        grid:{ left:48, right:16, top:12, bottom:36 },
+        xAxis:{ type:"category", data:xData,
+          axisLine:{ lineStyle:{ color: gDark ? "#444" : "#ccc" } },
+          axisTick:{ show:true, length:3, lineStyle:{ color: gDark ? "#444" : "#ccc" } },
+          axisLabel:{ fontSize:10, color:chartText(), rotate: geoItems.length > 6 ? 28 : 0 },
+          splitLine:{ show:false } },
+        yAxis:{ type:"value", minInterval:1, max:geoAxisMax, inverse:true,
+          axisLine:{ show:false }, axisTick:{ show:false },
+          axisLabel:{ show:false }, splitLine:{ show:false } },
+        series:[{
+          type:"bar", data:barData, barMaxWidth:22, barCategoryGap:"32%",
+          label:{ show:true, position:"top", fontSize:10, color:chartText(), fontWeight:600, formatter:"{c}" },
+          emphasis:{ focus:"series", itemStyle:{ shadowBlur:8, shadowColor:"rgba(0,0,0,.2)" } }
+        }],
+        animationDuration:500
+      }, true);
+    } else {
+      charts.chGeo.clear();
+      charts.chGeo.setOption({ title:{ text:"暂无公网访客", left:"center", top:"middle",
+        textStyle:{ fontSize:12, color:chartText(), fontWeight:"normal" } } });
+    }
+  }
+  /* ---------- 出席比率：饼图（确认出席 vs 无法出席；callout 右上角） ---------- */
+  if(charts.chAttendPie){
+    var pDark = isDark();
+    var totalYes = s.attendCount || 0;
+    var totalNo = (s.rsvpCount || 0) - totalYes;
+    var pRate = (s.rsvpCount || 0) ? Math.round(totalYes / (s.rsvpCount || 1) * 100) : 0;
+    charts.chAttendPie.setOption({
+      title: { text: "总出席率 " + pRate + "%", right: 16, top: 10,
+        textStyle: { fontSize: 14, fontWeight: 700, color: pDark ? "#E3B7BC" : "#A96A70" } },
+      tooltip: { trigger: "item", formatter: "{b}: {c} 人 ({d}%)" },
+      legend: { bottom: 12, left: "center", itemWidth: 12, itemHeight: 8,
+        textStyle: { fontSize: 12, color: chartText() } },
+      color: [pDark ? "#E3B7BC" : "#C98A8E", pDark ? "#6E5A61" : "#C9A063"],
+      series: [{
+        type: "pie", radius: ["40%", "68%"], center: ["50%", "50%"],
+        avoidLabelOverlap: true,
+        itemStyle: { borderRadius: 6, borderColor: pDark ? "#1F1A1D" : "#FFFFFF", borderWidth: 2 },
+        label: { show: true, fontSize: 12, fontWeight: "bold", color: chartText(),
+          formatter: "{b}\n{c}人 ({d}%)" },
+        emphasis: { label: { show: true, fontSize: 14, fontWeight: "bold" } },
+        data: [
+          { value: totalYes, name: "确认出席" },
+          { value: totalNo < 0 ? 0 : totalNo, name: "无法出席" }
+        ]
+      }]
+    }, true);
+  }
+  /* ---------- 出席意向：按日上下分段堆叠柱（基底=出席，上段=未出席）+ 右上角总出席率 ---------- */
+  if(charts.chAttend){
+    var dark2 = isDark();
+    /* 按日聚合：只统计「有点击提交 RSVP」的日期；日期升序为 x 轴 */
+    var byDay = {}, dayKeys = [];
+    (data.rsvps || []).forEach(function(r){
+      var d = (r.time || "").slice(0, 10);
+      if(!d) return;
+      if(!(d in byDay)){ byDay[d] = { yes: 0, no: 0 }; dayKeys.push(d); }
+      if(r.attend === "yes") byDay[d].yes += (Number(r.count) || 1);
+      else byDay[d].no += (Number(r.count) || 1);
+    });
+    dayKeys.sort();
+    var cYes = dark2 ? "#E3B7BC" : "#C98A8E";
+    var cNo  = dark2 ? "#6E5A61" : "#C9A063";
+    var totalYes = s.attendCount || 0, totalAll = s.rsvpCount || 0;
+    var rate = totalAll ? Math.round(totalYes / totalAll * 100) : 0;
+    charts.chAttend.setOption({
+      title: { text: "总出席率 " + rate + "%（" + totalYes + "/" + totalAll + "）", right: 14, top: 8,
+        textStyle: { fontSize: 13, fontWeight: 700, color: dark2 ? "#E3B7BC" : "#A96A70" } },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" },
+        formatter: function(items){
+          var d = items[0] ? items[0].axisValue : "";
+          var idx = items[0] ? items[0].dataIndex : 0;
+          return d + "<br/>出席 " + (items[0] ? items[0].value : 0) + " 人 · 未出席 " + (items[1] ? items[1].value : 0) + " 人";
+        } },
+      legend: { top: 8, left: 10, itemWidth: 12, itemHeight: 8, textStyle: { fontSize: 11, color: chartText() } },
+      grid: { left: 36, right: 20, top: 44, bottom: 52 },
+      xAxis: { type: "category", data: dayKeys.map(function(d){ return d.slice(5); }),
+        axisLabel: { fontSize: 10, color: chartText(), rotate: dayKeys.length > 8 ? 32 : 0,
+          interval: dayKeys.length > 16 ? Math.floor(dayKeys.length / 12) : 0 },
+        axisLine: { lineStyle: { color: chartLine() } } },
+      yAxis: { type: "value", minInterval: 1, axisLabel: { color: chartText() },
+        splitLine: { lineStyle: { color: chartLine() } } },
+      series: [
+        { name: "出席", type: "bar", stack: "attend", barMaxWidth: 26,
+          data: dayKeys.map(function(d){ return byDay[d].yes; }),
+          itemStyle: { color: cYes }, emphasis: { focus: "series" } },
+        { name: "未出席", type: "bar", stack: "attend", barMaxWidth: 26,
+          data: dayKeys.map(function(d){ return byDay[d].no; }),
+          itemStyle: { color: cNo, borderRadius: [4, 4, 0, 0] }, emphasis: { focus: "series" } }
+      ]
+    }, true);
+  }
+  /* 明细数据已在 render() 开头赋值（避免图表异常拖垮表格） */
+  if(state.view === "rsvp" || state.view === "visits"){ renderTables(); renderPagers(); }
+}
+
+/* ---------- 排序 ---------- */
+var sortState = { rsvp:{ key:"time", dir:1 }, visit:{ key:"time", dir:1 } };  /* dir: 1=降序(最新在前) */
+function sortTbl(which, key){
+  var st = sortState[which];
+  if(st.key === key){ st.dir *= -1; } else { st.key = key; st.dir = 1; }
+  renderTables(); renderPagers();
+}
+function sortRows(rows, which){
+  var st = sortState[which];
+  /* dir=1 统一表示降序（时间=最新在前；姓名=Z→A；人数=多→少），再点一次切升序 */
+  return rows.slice().sort(function(a, b){
+    var x = a[st.key], y = b[st.key], c;
+    if(st.key === "count"){ c = (Number(y)||0) - (Number(x)||0); }
+    else if(st.key === "name"){ c = String(y||"").localeCompare(String(x||""), "zh"); }
+    else { x = String(x||""); y = String(y||""); c = x < y ? 1 : x > y ? -1 : 0; }
+    return st.dir === 1 ? c : -c;
+  });
+}
+function updateSortArrows(){
+  ["rsvp","visit"].forEach(function(which){
+    ["time","name","count"].forEach(function(key){
+      var el = document.getElementById("arr-" + which + "-" + key);
+      if(!el) return;
+      el.textContent = (sortState[which].key === key) ? (sortState[which].dir === 1 ? "▼" : "▲") : "";
+    });
+  });
+}
+/* UA 解析：浏览器 + 设备 短标签（原始 UA 保留在搜索与次级行） */
+function parseUA(ua){
+  ua = String(ua || "");
+  var browser = "Browser", os = "";
+  var browsers = [["MicroMessenger","微信内置"],["Edg","Edge"],["MQQBrowser","QQ浏览器"],["Firefox","Firefox"],["Chrome","Chrome"],["Safari","Safari"]];
+  for(var i=0;i<browsers.length;i++){ if(ua.indexOf(browsers[i][0]) >= 0){ browser = browsers[i][1]; break; } }
+  var systems = [["Windows","Windows"],["Android","Android"],["iPhone","iPhone"],["iPad","iPad"],["Mac OS X","macOS"],["Linux","Linux"]];
+  for(var j=0;j<systems.length;j++){ if(ua.indexOf(systems[j][0]) >= 0){ os = systems[j][1]; break; } }
+  return browser + (os ? " · " + os : "");
+}
+function renderTables(){
+  var PER = 25;
+  var rsvps = sortRows(state.rsvps.filter(function(r){ return hitQ(r.name, r.msg, r.ip, r.time); }), "rsvp");
+  var vis = sortRows(state.visits.filter(function(v){ return hitQ(v.ip, v.ua, v.time); }), "visit");
+  if(Q){ state.rsvpPage = 0; state.visitPage = 0; }
+  var rsvSliced = rsvps.slice(state.rsvpPage*PER, (state.rsvpPage+1)*PER);
+  var visSliced = vis.slice(state.visitPage*PER, (state.visitPage+1)*PER);
+  document.querySelector("#rsvpTbl tbody").innerHTML = rsvSliced.map(function(r){
+    return "<tr><td>"+esc(r.time||"")+"</td><td><b>"+esc(r.name)+"</b></td><td>"+
+      (r.attend==="yes"?'<span class="tag yes">出席</span>':'<span class="tag no">无法出席</span>')+
+      "</td><td>"+esc(r.count||"")+"</td><td>"+esc(r.msg)+"</td><td>"+esc(r.ip||"")+"</td></tr>";
+  }).join("") || '<tr><td colspan="6" class="empty-tip">' + (Q ? "没有匹配「" + esc(Q) + "」的祝福" : "暂无数据") + "</td></tr>";
+  document.querySelector("#visitTbl tbody").innerHTML = visSliced.map(function(v){
+    return "<tr><td>"+esc(v.time||"")+"</td><td>"+esc(v.ip||"")+"</td><td><div>"+esc(parseUA(v.ua))+"</div><div class=\"ua-raw\">"+esc((v.ua||"").slice(0,86))+"</div></td></tr>";
+  }).join("") || '<tr><td colspan="3" class="empty-tip">' + (Q ? "没有匹配的访问记录" : "暂无数据") + "</td></tr>";
+  state._rsvpFiltered = rsvps.length; state._visitFiltered = vis.length;
+  updateSortArrows();
+}
+function renderPagers(){
+  var PER = 25;
+  var rp = Math.max(1, Math.ceil((state._rsvpFiltered||0)/PER));
+  var vp = Math.max(1, Math.ceil((state._visitFiltered||0)/PER));
+  document.querySelector(".visit-pager").innerHTML = pagerHtml(vp, state.visitPage, "visit");
+  document.querySelector(".rsvp-pager").innerHTML = pagerHtml(rp, state.rsvpPage, "rsvp");
+  document.querySelector(".visit-info").textContent = "访问 第 "+(state.visitPage+1)+"/"+vp+" 页 · 共 "+(state._visitFiltered||0)+" 条";
+  document.querySelector(".rsvp-info").textContent = "祝福 第 "+(state.rsvpPage+1)+"/"+rp+" 页 · 共 "+(state._rsvpFiltered||0)+" 份";
+}
+function pagerHtml(totalPages, cur, which){
+  if(totalPages <= 1) return "";
+  var html = '<button onclick="goPage(\''+which+'\',0)"'+(cur===0?' disabled':'')+'>«</button>';
+  for(var i=0;i<totalPages;i++){
+    if(i===cur) html += '<span class="cur">'+ (i+1) +'</span>';
+    else if(Math.abs(i-cur)<3 || i===0 || i===totalPages-1) html += '<button onclick="goPage(\''+which+'\','+i+')">'+(i+1)+'</button>';
+    else if(Math.abs(i-cur)===3) html += '<span class="dots">…</span>';
+  }
+  html += '<button onclick="goPage(\''+which+'\','+(totalPages-1)+')"'+(cur===totalPages-1?' disabled':'')+'>»</button>';
+  return html;
+}
+function goPage(which, p){
+  if(which === "visit") state.visitPage = p;
+  else state.rsvpPage = p;
+  renderTables(); renderPagers();
+}
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* 相对时间："yyyy-MM-dd HH:mm:ss" → "x 分钟前" */
+function relTime(t){
+  var d = null;
+  if(t){ d = new Date(String(t).replace(" ", "T")); }
+  if(!d || isNaN(d.getTime())) return t || "";
+  var diff = Math.max(0, Date.now() - d.getTime());
+  if(diff < 60000) return "刚刚";
+  if(diff < 3600000) return Math.floor(diff/60000) + " 分钟前";
+  if(diff < 86400000) return Math.floor(diff/3600000) + " 小时前";
+  return Math.floor(diff/86400000) + " 天前";
+}
+function feedItemHtml(it){
+  var rsvp = it.kind === "rsvp";
+  var who = rsvp ? esc(it.name || "宾客") : esc(it.ua ? shortUa(it.ua) : (it.ip || "访客"));
+  var what = rsvp
+    ? (it.attend === "yes" ? "确认出席 · " + (it.count||1) + " 人" : "无法出席") + (it.msg ? '<div class="msg">「' + esc(it.msg) + '」</div>' : "")
+    : "打开了请柬";
+  return '<div class="feed-item' + (rsvp ? " rsvp" : "") + '"><div class="bar"></div>' +
+    '<span class="kind">' + (rsvp ? "祝福" : "访问") + '</span>' +
+    '<div class="body"><div class="meta"><span class="who">' + who + '</span>' +
+    '<span class="time">' + esc(relTime(it.time)) + ' · ' + esc(it.time || "") + '</span></div>' +
+    '<div class="msg">' + what + '</div>' +
+    (it.ip ? '<div class="ip">' + esc(it.ip) + '</div>' : '') +
+    '</div></div>';
+}
+function shortUa(ua){
+  ua = String(ua || "");
+  var m = ua.match(/(iPhone|iPad|Android|Windows|Mac OS X)/);
+  var b = ua.match(/(MicroMessenger|Chrome|Safari|Firefox|Edg|MQQBrowser)[\/\s]?([\d.]+)?/);
+  return (b ? b[1] : "Browser") + (m ? " · " + m[1] : "");
+}
+function renderFeed(items){
+  lastFeed = items;
+  var full = document.getElementById("feedList");
+  var mini = document.getElementById("feedMini");
+  var filtered = items.filter(function(it){
+    if(!Q) return true;
+    return hitQ(it.name, it.msg, it.ip, it.ua, it.time);
+  });
+  if(full) full.innerHTML = filtered.slice(0, 200).map(feedItemHtml).join("") ||
+    '<div class="empty-tip">' + (Q ? "没有匹配的动态" : "暂无动态") + '</div>';
+  if(mini) mini.innerHTML = filtered.slice(0, 6).map(feedItemHtml).join("") ||
+    '<div class="empty-tip">暂无动态</div>';
+}
+
+/* 推送相关功能已整体移除：服务端从未提供 /api/config 与 /api/push-* 接口。 */
+
+/* ---------- 数据加载 ---------- */
+function fetchAll(){
+  var qs = "token=" + encodeURIComponent(TOKEN);
+  return fetch("/api/stats?" + qs).then(function(r){return r.json();}).then(function(data){
+    fetch("/api/geo?" + qs).then(function(r){return r.json();}).catch(function(){return null;})
+      .then(function(geo){ render(data, geo); });
+    return data;
+  });
+}
+function refreshAll(spin){
+  var btn = document.getElementById("refreshBtn");
+  if(spin && btn){ btn.classList.add("spin"); setTimeout(function(){ btn.classList.remove("spin"); }, 900); }
+  fetchAll().catch(function(){ toast("数据加载失败，请检查服务器"); });
+  var qs = "token=" + encodeURIComponent(TOKEN);
+  fetch("/api/feed?" + qs + "&limit=60").then(function(r){return r.json();})
+    .then(function(fd){ renderFeed(fd.items || []); })
+    .catch(function(){});
+}
+
+function boot(){
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("shell").style.display = "block";
+  applyThemeBtn();
+  registerMaps();
+  var qs = "token=" + encodeURIComponent(TOKEN);
+  document.getElementById("dlRsvp").href = "/api/export?" + qs + "&t=rsvp";
+  document.getElementById("dlVisit").href = "/api/export?" + qs + "&t=visit";
+  switchView("dashboard");
+  refreshAll();
+  /* "/" 聚焦搜索（Refer 同款快捷键） */
+  addEventListener("keydown", function(e){
+    if(e.key === "/" && document.activeElement !== document.getElementById("q")){
+      e.preventDefault(); document.getElementById("q").focus();
+    }
+  });
+  /* 每 60s 自动刷新（R6:刷新时顶栏按钮呼吸提示） */
+  setInterval(function(){
+    refreshAll();
+    var btn = document.getElementById("refreshBtn");
+    if(btn){ btn.classList.add("pulse"); setTimeout(function(){ btn.classList.remove("pulse"); }, 1200); }
+  }, 60000);
+}
+
+(function(){
+  var saved = localStorage.getItem("wed-admin-token");
+  if(saved){ TOKEN = saved; boot(); }
+})();
+</script>
+</body>
+</html>

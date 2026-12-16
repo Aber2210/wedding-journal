@@ -1,0 +1,17 @@
+# 依赖与本地运行状态（可重新生成，严禁提交）
+node_modules/
+.wrangler/
+temp-worker/.wrangler/
+
+# 生成物：由 node build/build-invite-site.js 重建，不手工维护
+invite-site/
+
+# 本地产物
+build/shots/
+lab/tmp/backup-*/
+.workbuddy/
+coverage/
+*.7z
+*.log
+.DS_Store
+Thumbs.db

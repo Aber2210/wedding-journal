@@ -1,0 +1,23 @@
+# 婚礼记 · Cloudflare Pages 配置
+# 部署：wrangler pages deploy public --project-name wedding-journal
+name = "wedding-journal"
+compatibility_date = "2024-09-01"
+pages_build_output_dir = "public"
+
+# D1 数据库：先执行 `wrangler d1 create wedding-journal`，把返回的 database_id 填到下面
+[[d1_databases]]
+binding = "DB"
+database_name = "wedding-journal"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# 请柬素材上传（可选）：先在 `wrangler r2 bucket create wedding-invite-assets`
+# 建桶，再在 Pages 项目「设置 → 函数 → R2 绑定」里绑同名绑定（或用下面的声明）。
+# 不配也能正常用，只是后台上传会提示未配置 R2，改用外链或预置素材。
+[[r2_buckets]]
+binding = "INV_ASSETS"
+bucket_name = "wedding-invite-assets"
+
+# 非敏感变量；管理员令牌等敏感信息用 `wrangler pages secret put` 设置
+[vars]
+# 允许前端访问的来源（留空=同源即可）。多个用逗号分隔，例如 "https://wedding.example.com"
+ALLOWED_ORIGIN = ""

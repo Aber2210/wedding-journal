@@ -1,0 +1,16 @@
+{
+  // 临时测试 Worker（wrangler deploy --temporary 用）——不影响线上 Pages 项目
+  "name": "wedding-journal-param-test",
+  "main": "worker.js",
+  "compatibility_date": "2024-09-01",
+  "assets": {
+    "directory": "../public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/invite", "/invite/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "wedding-journal-param-test" }
+  ]
+  // R2（INV_ASSETS）不参与本次参数测试且不支持自动开通，临时环境省略；
+  // 后台上传素材接口会返回 501（未配置 R2），不影响其它参数验证。
+}

@@ -1,0 +1,9 @@
+# Cloudflare Pages 静态资源安全头
+# 注意：/invite/* 由 functions/invite/[[path]].js 动态返回，不经过这里（ headers 在该函数里补）。
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=()
+  # 最小 CSP 观测（仅上报不拦截）：配合后续收敛内联脚本，先观察再收紧
+  Content-Security-Policy-Report-Only: object-src 'none'; base-uri 'self'; frame-ancestors 'self'

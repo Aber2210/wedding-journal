@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Krist & Moana 的婚礼邀请函 — 2026年10月18日，期待您的见证">
+    <!-- 分享卡片(微信/社交) -->
+    <meta property="og:title" content="Our Little Forever · Krist & Moana 的婚礼邀请">
+    <meta property="og:description" content="2026年10月18日 · 山语湖畔 · 诚邀您见证我们的婚礼">
+    <meta property="og:image" content="assets/photos/wed-couple-backlit.jpg">
+    <meta property="og:type" content="website">
+<title>Our Little Forever · Krist & Moana 的婚礼邀请</title>
+<script>
+/* ============ 小程序 / 外部注入配置口（微信 web-view 可覆盖） ============ */
+window.__WEDDING_CONFIG__ = Object.assign({
+  couple: { a: "Krist", b: "Moana" },
+  dateISO: "2026-10-18T16:18:00+08:00",
+  venue: "山语湖 · 湖畔草坪（云栖市栖霞区樱花路 88 号）",
+  /* 邀请函主照片（同时作为视频加载占位与回退图） */
+  photo: "assets/photos/wed-couple-backlit.jpg",
+  /* 首页自定义背景（dim: 0~0.85 越大越淡；blur: 焦外模糊像素；置空 url 则用 GLSL 云雾） */
+  heroBg: { url: "assets/hero-bg.jpg", dim: 0.42, blur: 0 },
+  /* 故事区循环视频：可写 url（字符串）或 sources（数组，按顺序 fallback）
+     poster：视频加载期间的占位海报（默认用 photo 字段图）
+     crossOrigin: "anonymous" 用于跨域直链（要求服务器返回 Access-Control-Allow-Origin）
+     fallback: 自定义角标文案 */
+  storyVideo: { sources: ["assets/story.mp4", "assets/story.webm", "assets/story.MOV", "assets/story.mov"], poster: "assets/photos/wed-lakeside-chairs.jpg" },
+  /* 默认语言：'zh'（中文）/ 'en'（英文）。亦可通过 ?lang=en 切换 */
+  lang: "zh",
+  /* 首页 3D 主视觉图案（参考版同款 · 玻璃质感半透明，动态幅度加大，弱遮挡文字）
+     type 可选（v9 逐方案评估后默认双心一箭，评分见 doc/TEST-REPORT-v9）：
+       particle-heart    经典粒子心（5000 点体积采样，参考版同款；默认）
+       twin-heart-arrow 双心一箭（爱神之箭穿过相依双心，心跳双脉冲 + 摇摆浮沉）
+       heart-arrow      单心一箭（经典 💘，心跳 + 箭摆）
+       rings-heart      双戒托心（双环相扣 + 悬浮心跳爱心；环体旋转对称，动态较弱）
+       knot             玫瑰金永恒结（p/q 可改造型，持续自转）
+       heart / torus / rings  单爱心 / 圆环 / 双戒
+       mobius    莫比乌斯环（只有一个面、一条边 → 生生世世、无尽的爱）
+       infinity  无限符号 ∞（双纽线，无始无终；交叉处 z 向错位成编织穿插）
+       tongxin   方胜同心（两个菱形环直角相扣 → 同心永结、琴瑟和谐）
+       bingdi    并蒂莲（一蒂双花 → 并蒂同心、形影相随、同心到老）
+     opacity 0~1 整体透明度（默认 0.72，越大越实）；scale 整体缩放；y 垂直偏移
+     预览：URL 加 ?shape=rings-heart 等可临时切换（不改动代码即可对比各方案） */
+  heroShape: { type: "particle-heart", opacity: 0.72, scale: 1, y: 0 },
+  /* 背景音乐（右上角按钮循环播放） */
+  bgmUrl: "assets/bgm.wav",
+  /* 高德坐标（gcj02）：去导航按钮用 */
+  amap: { lng: 120.228586, lat: 30.210217, name: "山语湖·湖畔草坪" },
+  /* 时光相册：vtext 为左上角信札式竖排题字 [右列景句, 左列干支纪年]（从右往左读）；
+     seal 为右列下方的朱红落款章 */
+  gallery: [
+    { src: "assets/photos/wed-couple-backlit.jpg",    label: "Spring, 2019", pos: "50% 30%", vtext: ["林间初逢光照处", "己亥春"], seal: "囍" },
+    { src: "assets/photos/wed-kiss-petals.jpg",       label: "Summer, 2020", pos: "50% 25%", vtext: ["落英缤纷吻额时", "庚子夏"], seal: "囍" },
+    { src: "assets/photos/wed-ceremony-balloons.jpg", label: "Autumn, 2021", pos: "50% 45%", vtext: ["气球载愿上晴空", "辛丑秋"], seal: "囍" },
+    { src: "assets/photos/wed-gold-rings.jpg",        label: "Winter, 2022", pos: "45% 55%", vtext: ["霜天印证同心结", "壬寅冬"], seal: "囍" },
+    { src: "assets/photos/wed-pink-bouquet.jpg",      label: "Home, 2023",   pos: "35% 45%", vtext: ["花常好月常圆", "癸卯"], seal: "囍" },
+    { src: "assets/photos/wed-lakeside-chairs.jpg",   label: "Yes!, 2026",   pos: "50% 55%", vtext: ["湖山为证约白首", "丙午春"], seal: "囍" }
+  ],
+  /* 「我们的故事」三章配图（杂志式图文混排）：src/pos 同相册规则，cap 为图注；
+     数量少于章节数时自动回退 photo 取景 */
+  storyImages: [
+    { src: "assets/photos/wed-rings-bouquet.jpg", pos: "45% 35%", cap: "HIDEBOAT BOOKSTORE · 己亥年春" },
+    { src: "assets/photos/wed-rings-hands.jpg",   pos: "40% 45%", cap: "FOUR SEASONS · 庚子至丙午" },
+    { src: "assets/photos/wed-kiss-petals.jpg",   pos: "50% 30%", cap: "THE PROPOSAL · 丙午年春" }
+  ],
+  rsvpStorageKey: "rsvp-v3"
+}, window.__WEDDING_CONFIG__ || {});
+</script>
+<style>
+  :root{
+    --cream:#FFF9F5; --pink:#F6DDE3; --rose:#C98A8E; --rose-deep:#A96A70;
+    --sage:#9DB5A5; --ink:#5A4A4C; --line:rgba(201,138,142,.25);
+    --serif:"Noto Serif SC","Songti SC","STSong",Georgia,"Playfair Display",serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:var(--serif); color:var(--ink); background:var(--cream);
+    line-height:1.9; font-size:15px; overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background:
+      radial-gradient(ellipse 80% 60% at 70% -10%, rgba(246,221,227,.55), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 10% 110%, rgba(157,181,165,.18), transparent 60%);
+  }
+  section{position:relative; z-index:1}
+  h1,h2,h3{font-weight:600; letter-spacing:.12em}
+  .en{font-style:italic; color:var(--rose); letter-spacing:.3em; font-size:.75rem; text-transform:uppercase}
+  .divider{width:64px; height:1px; background:var(--line); margin:22px auto; position:relative}
+  .divider::after{content:"❀"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    color:var(--rose); font-size:12px; background:var(--cream); padding:0 10px}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px}
+
+  /* ============ HERO 3D ============ */
+  #hero{height:100vh; height:100svh; min-height:600px; position:relative; display:flex;
+    align-items:center; justify-content:center; text-align:center}
+  #hero-gl{position:absolute; inset:0; width:100%; height:100%}
+  #hero-gl canvas{display:block; width:100%; height:100%; position:absolute; inset:0}
+  .hero-fallback{position:absolute; inset:0; z-index:0;
+    background:radial-gradient(circle at 50% 40%, #FBE9ED 0%, #F6DDE3 45%, #E8C4CC 100%)}
+  .hero-photo{position:absolute; inset:0; z-index:1; display:none; background-size:cover; background-position:center}
+  .hero-photo::after{content:""; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(255,249,245,.5), rgba(255,249,245,.12) 45%, rgba(246,221,227,.28))}
+  #hero-gl > div:not(.hero-fallback):not(.hero-photo){position:relative; z-index:2}
+  .hero-inner{position:relative; z-index:2; padding:20px; pointer-events:none;
+    transform:translateY(calc(var(--scroll-parallax,0) * -40px)); transition:transform .2s linear}
+  .hero-inner .en{display:block; margin-bottom:26px; text-shadow:0 1px 12px rgba(255,249,245,.8)}
+  .hero-names{font-size:clamp(2.6rem,8vw,5.2rem); color:#8E5560; line-height:1.25;
+    text-shadow:0 2px 24px rgba(255,249,245,.9)}
+  .hero-names .amp{font-size:.55em; color:var(--rose); font-style:italic; padding:0 .2em}
+  .hero-date{margin-top:26px; font-size:clamp(.95rem,2.4vw,1.15rem); letter-spacing:.4em; color:var(--ink);
+    text-shadow:0 1px 10px rgba(255,249,245,.9)}
+  .hero-cn{margin-top:8px; font-size:.85rem; color:var(--rose-deep); letter-spacing:.5em}
+  .scroll-hint{position:absolute; bottom:max(36px, env(safe-area-inset-bottom)); left:50%; z-index:2;
+    transform:translateX(-50%); color:var(--rose-deep); font-size:11px; letter-spacing:.35em;
+    text-align:center; animation:breathe 2.4s ease-in-out infinite}
+  .scroll-hint::after{content:"↓"; display:block; margin-top:6px; font-size:14px}
+  .webgl-tip{position:absolute; right:14px; bottom:14px; z-index:2; font-size:10px; letter-spacing:.2em;
+    color:rgba(142,85,96,.55); pointer-events:none}
+  @keyframes breathe{0%,100%{opacity:.35; transform:translate(-50%,0)}50%{opacity:1; transform:translate(-50%,8px)}}
+
+  /* ============ 背景音乐按钮（右上角） ============ */
+  .bgm-btn{
+    position:fixed; top:max(14px, env(safe-area-inset-top)); right:14px; z-index:900;
+    width:44px; height:44px; border-radius:50%; border:1px solid var(--line);
+    background:rgba(255,255,255,.72); color:var(--rose-deep); font-size:17px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(8px); transition:box-shadow .3s, transform .3s;
+  }
+  .bgm-btn.playing{box-shadow:0 0 0 4px rgba(201,138,142,.18)}
+  .bgm-btn.playing .bgm-icon{display:inline-block; animation:musicSpin 4s linear infinite}
+  @keyframes musicSpin{to{transform:rotate(360deg)}}
+  .bgm-btn .slash{position:absolute; font-size:20px; color:var(--rose); display:none}
+  .bgm-btn:not(.playing) .slash{display:block}
+  /* 语言切换器：放右上角音乐按钮左侧 */
+  .lang-btn{position:fixed; top:max(14px, env(safe-area-inset-top)); right:68px; z-index:900;
+    height:44px; min-width:44px; padding:0 10px; border-radius:22px; border:1px solid var(--line);
+    background:rgba(255,255,255,.72); color:var(--rose-deep); font-size:.76rem; letter-spacing:.18em;
+    cursor:pointer; backdrop-filter:blur(8px); transition:box-shadow .3s}
+  .lang-btn:hover{box-shadow:0 0 0 4px rgba(201,138,142,.18)}
+
+  /* ============ 通用区块 ============ */
+  .block{padding:110px 0}
+  .block-head{text-align:center; margin-bottom:64px}
+  .block-head h2{font-size:clamp(1.6rem,4vw,2.2rem); color:var(--rose-deep); margin-top:12px}
+  .reveal{opacity:0; transform:translateY(36px); transition:opacity .9s ease, transform .9s ease}
+  .reveal.on{opacity:1; transform:none}
+
+  /* 图片淡入 + 邀请函 Ken Burns */
+  .ph img, .fig-frame img, .invite-photo{opacity:0; transition:opacity .6s ease, transform 6s cubic-bezier(.16,.6,.3,1)}
+  .ph img.loaded, .fig-frame img.loaded, .invite-photo.loaded{opacity:1}
+  @media (hover:hover){
+    .invite-card:hover .invite-photo{transform:scale(1.035)}
+  }
+  /* ============ 邀请函 ============ */
+  .invite-card{max-width:620px; margin:0 auto; background:rgba(255,255,255,.6);
+    border:1px solid var(--line); padding:70px 50px; text-align:center;
+    box-shadow:0 24px 60px -30px rgba(169,106,112,.25)}
+  .invite-card p{margin-bottom:1.2em}
+  .invite-photo{width:100%; aspect-ratio:16/10; object-fit:cover; object-position:center;
+    margin-bottom:34px; border:1px solid var(--line); padding:8px; background:rgba(255,255,255,.5)}
+
+  /* ============ 我们的故事（杂志式图文混排：宽幅视频封面 + 三章交错图文） ============ */
+  #story-block{background:linear-gradient(180deg,transparent, rgba(246,221,227,.28) 30%, rgba(246,221,227,.28) 70%, transparent)}
+  .story-video-wrap{position:relative; border:1px solid var(--line); padding:10px; background:rgba(255,255,255,.5); box-shadow:0 16px 34px -18px rgba(169,106,112,.35)}
+  .story-video-wrap.is-wide{max-width:880px; margin:0 auto 96px}
+  .story-video-wrap .gl-box{position:relative; overflow:hidden; aspect-ratio:4/5}
+  .story-video-wrap.is-wide .gl-box{aspect-ratio:16/9}
+  .story-video-wrap .gl-box video{display:none; width:100%; height:100%; object-fit:cover; background:#000}
+  .story-video-wrap .gl-box .story-photo{display:none; position:absolute; inset:0;
+    background-color:#F0E0E2; background-size:cover; background-position:center; background-repeat:no-repeat}
+  .story-photo.is-loading{opacity:.38; filter:saturate(.75) blur(1px)}
+  .story-photo{transition:opacity .5s ease, filter .5s ease}
+  .story-video-badge{position:absolute; left:14px; top:12px; z-index:2; font-size:10px; letter-spacing:.2em;
+    color:rgba(255,255,255,.85); background:rgba(142,85,96,.45); padding:3px 10px; border-radius:20px;
+    backdrop-filter:blur(4px)}
+  .story-video-cap{margin-top:12px; text-align:center; font-size:.72rem; color:var(--rose); letter-spacing:.34em; font-style:italic}
+  /* 章节行：图文交错（偶数行翻转），幽灵章节数字 + 竖排书签 + 首字下沉 */
+  .story-row{display:grid; grid-template-columns:10fr 11fr; gap:64px; align-items:center;
+    margin-bottom:104px; position:relative}
+  .story-row:last-child{margin-bottom:0}
+  .story-row.flip .story-fig{order:2}
+  .story-row.flip .story-txt{order:1}
+  .story-fig{position:relative; z-index:1}
+  .fig-frame{position:relative; border:1px solid var(--line); padding:10px; background:rgba(255,255,255,.55);
+    box-shadow:0 20px 44px -22px rgba(169,106,112,.42)}
+  .fig-frame::after{content:""; position:absolute; inset:5px; border:1px solid rgba(201,160,99,.3); pointer-events:none}
+  .fig-frame img{display:block; width:100%; aspect-ratio:4/5; object-fit:cover;
+    transition:transform 6s cubic-bezier(.16,.6,.3,1)}
+  @media (hover:hover){ .story-fig:hover .fig-frame img{transform:scale(1.045)} }
+  .story-fig figcaption{margin-top:12px; text-align:center; font-size:.7rem; color:var(--rose);
+    letter-spacing:.3em; font-style:italic}
+  .story-vtag{position:absolute; top:-14px; right:-14px; z-index:2; writing-mode:vertical-rl;
+    background:linear-gradient(160deg, var(--rose), var(--rose-deep)); color:#fff;
+    font-size:.76rem; letter-spacing:.42em; padding:16px 7px 10px;
+    box-shadow:2px 3px 0 rgba(201,160,99,.55), 0 8px 18px -8px rgba(169,106,112,.5)}
+  .story-num{position:absolute; top:-56px; left:-14px; z-index:0; font-size:6.4rem; line-height:1;
+    color:rgba(201,138,142,.15); font-style:italic; font-weight:600; pointer-events:none; user-select:none}
+  .story-row.flip .story-num{left:auto; right:-14px}
+  .story-txt{position:relative; z-index:1}
+  .zh-num{display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+    background:linear-gradient(150deg, var(--rose), var(--rose-deep)); color:#fff; font-size:.88rem;
+    box-shadow:2px 2px 0 rgba(201,160,99,.6); margin-bottom:14px}
+  .story-txt .en{display:inline-block; vertical-align:10px; margin-left:12px}
+  .story-txt h3{color:var(--rose-deep); font-size:1.32rem; margin-bottom:16px; letter-spacing:.08em}
+  .story-txt p{font-size:.94rem; text-align:justify; line-height:2.15}
+  .dropcap{float:left; font-size:3em; line-height:.86; padding:.06em .14em 0 0; font-weight:600;
+    color:var(--rose-deep); background:linear-gradient(160deg, var(--rose-deep) 20%, var(--rose) 85%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent}
+  .story-quote{margin-top:20px; padding-left:16px; border-left:3px solid var(--rose);
+    color:var(--rose-deep); font-style:italic; letter-spacing:.14em; font-size:.9rem}
+  @media (max-width:860px){
+    .story-row{grid-template-columns:1fr; gap:34px; margin-bottom:80px}
+    .story-row.flip .story-fig{order:0}
+    .story-row.flip .story-txt{order:1}
+    .story-num{font-size:4.2rem; top:-38px; left:-6px}
+    .story-row.flip .story-num{right:-6px}
+    .story-vtag{right:-6px; top:-10px}
+    .story-video-wrap.is-wide{margin-bottom:72px}
+  }
+
+  /* ============ 时光相册（Swiper Coverflow 3D 轮播） ============ */
+  .gallery3d{position:relative; max-width:940px; margin:0 auto}
+  .gallery3d .swiper{padding:14px 0 40px; overflow:hidden}
+  .gallery3d .swiper-slide{width:auto; cursor:pointer}
+  .gallery3d .ph{box-shadow:0 16px 34px -18px rgba(169,106,112,.4)}
+  .gallery3d .swiper-pagination{position:static; margin-top:2px}
+  .gallery3d .swiper-pagination-bullet{background:var(--line); opacity:1; transition:all .3s}
+  .gallery3d .swiper-pagination-bullet-active{background:var(--rose); transform:scale(1.35)}
+  .ph{position:relative; aspect-ratio:3/2; border:1px solid var(--line); overflow:hidden; background:rgba(255,255,255,.4)}
+  .ph img{width:100%; height:100%; object-fit:cover}
+  .ph span{position:absolute; left:14px; bottom:10px; color:#fff; font-style:italic; font-size:.78rem;
+    letter-spacing:.22em; text-shadow:0 1px 8px rgba(0,0,0,.5); z-index:1}
+  /* 古装剧式竖排字幕（文人信札体）：竖排从右往左读，右列高(景句)+左列低(纪年)，
+     列间乌丝栏界格线，朱红落款章在右列下方；行楷字体；字号随容器自适应 */
+  .ph{container-type:inline-size}
+  .ph .vtext, .viewer .vtext{position:absolute; top:12px; left:12px; z-index:2;
+    display:grid; grid-template-columns:auto auto; justify-content:start; align-content:start;
+    pointer-events:none; font-family:"STXingkai","Xingkai SC","行楷","STCaiyun","KaiTi","STKaiti","BiauKai","Noto Serif SC",var(--serif);
+    color:#FFF9F0; font-weight:400; font-size:clamp(11px, 6cqw, 17px); letter-spacing:.24em; line-height:1.75;
+    text-shadow:0 1px 10px rgba(0,0,0,.62), 0 0 3px rgba(0,0,0,.38), 0 1px 2px rgba(0,0,0,.5)}
+  @supports not (font-size: 1cqw){
+    .ph .vtext{font-size:14px}
+    .viewer .vtext{font-size:20px}
+  }
+  .ph .vtext b, .viewer .vtext b{display:block; writing-mode:vertical-rl; font-weight:400; animation:vtextIn .7s both}
+  .ph .vtext b.vmain, .viewer .vtext b.vmain{grid-column:2; grid-row:1}          /* 右列：景句(高) */
+  .ph .vtext .vcol-sub, .viewer .vtext .vcol-sub{
+    grid-column:1; grid-row:1; align-self:start;                                  /* 左列：纪年(低) */
+    margin-top:3em; margin-right:.42em; padding-right:.42em;
+    border-right:1px solid rgba(249,240,224,.5);                                  /* 乌丝栏界格线(两列之间) */
+    font-size:.78em; opacity:.96; letter-spacing:.2em; animation:vtextIn .7s .22s both}
+  /* 朱红篆刻落款章：右列（景句）下方 —— 阴文印：扁平印泥底、粗边栏、白文、斑驳印痕 */
+  .ph .vtext .seal, .viewer .vtext .seal{
+    grid-column:2; grid-row:2; justify-self:center; margin-top:.55em;
+    display:block; writing-mode:horizontal-tb; font-style:normal; text-align:center;
+    width:2.15em; line-height:1.08; padding:.2em .04em;
+    font-family:"KaiTi","STKaiti","Kaiti SC",var(--serif); font-weight:700; letter-spacing:0;
+    font-size:.74em; color:#F7EFE2; border-radius:.1em .14em .12em .1em;
+    background:
+      radial-gradient(circle at 22% 30%, rgba(247,239,226,.16) 0 6%, transparent 9%),
+      radial-gradient(circle at 74% 18%, rgba(247,239,226,.12) 0 5%, transparent 8%),
+      radial-gradient(circle at 62% 78%, rgba(90,20,12,.35) 0 7%, transparent 10%),
+      radial-gradient(circle at 30% 66%, rgba(90,20,12,.3) 0 5%, transparent 9%),
+      linear-gradient(160deg, #AE352A 0%, #9E2C22 60%, #A83226 100%);
+    box-shadow:
+      inset 0 0 0 .14em #9E2C22,                       /* 粗边栏 */
+      inset 0 0 .12em rgba(247,239,226,.25),
+      0 1px 8px rgba(0,0,0,.45);
+    transform:rotate(-2.5deg); animation:vtextIn .7s .5s both}
+  .ph .vtext .seal span, .viewer .vtext .seal span{display:block}
+  @keyframes vtextIn{from{opacity:0; transform:translateY(-10px)}to{opacity:1; transform:none}}
+  .viewer .vtext{font-size:clamp(16px, 2.2vw, 27px); top:24px; left:24px; letter-spacing:.28em; line-height:1.8}
+  .viewer .vtext .vcol-sub{margin-top:3.2em}
+  .ph .tap-hint{position:absolute; right:12px; top:10px; color:#fff; font-size:10px; letter-spacing:.15em;
+    background:rgba(142,85,96,.45); padding:2px 8px; border-radius:12px; opacity:0; transition:opacity .4s}
+  @media (hover:hover){ .gallery3d .swiper-slide:hover .tap-hint{opacity:1} }
+
+  /* 3D 查看弹层 */
+  .viewer{position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
+    background:rgba(90,74,76,.58); backdrop-filter:blur(6px); perspective:1200px}
+  .viewer-card{position:relative; max-width:min(88vw, 720px); transform-style:preserve-3d;
+    animation:cardIn .7s cubic-bezier(.2,.85,.25,1); border:1px solid rgba(255,255,255,.4);
+    padding:10px; background:rgba(255,255,255,.92); box-shadow:0 40px 90px -30px rgba(60,30,35,.6)}
+  @keyframes cardIn{from{transform:rotateY(-65deg) translateZ(-260px); opacity:0}to{transform:none; opacity:1}}
+  .viewer-card img{display:block; width:100%; aspect-ratio:3/2; object-fit:cover}
+  .viewer-card figcaption{padding:12px 6px 4px; text-align:center; color:var(--rose-deep);
+    font-style:italic; letter-spacing:.3em; font-size:.85rem}
+  .viewer-x{position:absolute; top:-16px; right:-16px; width:38px; height:38px; border-radius:50%;
+    border:1px solid var(--line); background:#fff; color:var(--rose-deep); font-size:15px; cursor:pointer}
+  .viewer-arrow{position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%;
+    border:1px solid var(--line); background:rgba(255,255,255,.9); color:var(--rose-deep); font-size:18px; cursor:pointer}
+  button:focus-visible, .viewer-x:focus-visible{outline:2px solid var(--rose); outline-offset:2px}
+  .viewer-prev{left:-58px} .viewer-next{right:-58px}
+  @media (max-width:760px){ .viewer-prev{left:8px} .viewer-next{right:8px} }
+
+  /* ============ 婚礼信息（桌面双卡片 · 中式描边花角） ============ */
+  .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:26px}
+  .guide-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:960px; margin:0 auto}
+  .guide-card{position:relative; background:linear-gradient(165deg,#FFFDF9 0%,#FDF4F1 100%);
+    border:1px solid rgba(201,160,99,.45); padding:30px 28px;
+    box-shadow:0 12px 28px -20px rgba(169,106,112,.35)}
+  .guide-card .g-num{font-size:.66rem; letter-spacing:.3em; color:#C9A063; margin-bottom:8px}
+  .guide-card h3{font-size:1rem; letter-spacing:.14em; color:var(--rose-deep); margin-bottom:9px}
+  .guide-card p{font-size:.86rem; line-height:1.95; color:#5F554C; white-space:pre-line}
+  .guide-img{display:block; width:calc(100% + 56px); height:180px; object-fit:cover;
+    margin:-30px -28px 18px; border-bottom:1px solid rgba(201,160,99,.35)}
+  .guide-video{display:block; width:calc(100% + 56px); height:180px; object-fit:cover;
+    margin:-30px -28px 18px; border-bottom:1px solid rgba(201,160,99,.35); background:#000}
+  .guide-media{position:relative}
+  .guide-media .guide-img{margin-bottom:18px}
+  .g-nav button{position:absolute; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.7); background:rgba(255,255,255,.82); color:var(--rose-deep);
+    font-size:17px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center}
+  .g-nav button:first-child{left:8px}
+  .g-nav button:last-child{right:8px}
+  .g-dots{display:flex; justify-content:center; gap:6px; margin:-8px 0 10px; position:relative; z-index:1}
+  .g-dots button{width:6px; height:6px; padding:0; border-radius:50%; border:0; background:rgba(169,106,112,.3); cursor:pointer}
+  .g-dots button.on{background:var(--rose-deep); width:16px; border-radius:3px}
+  @media (max-width:640px){ .guide-grid{grid-template-columns:1fr} .guide-img{height:150px} .guide-video{height:150px} }
+  .info-card{position:relative; background:linear-gradient(165deg, #FFFDF9 0%, #FDF4F1 100%);
+    border:1px solid rgba(201,160,99,.55); padding:44px 34px; text-align:center;
+    box-shadow:0 0 0 4px rgba(255,255,255,.55), 0 14px 34px -18px rgba(169,106,112,.3);
+    transition:transform .4s ease, box-shadow .4s ease}
+  .info-card::before{content:""; position:absolute; inset:6px; border:1px solid rgba(201,160,99,.30); pointer-events:none}
+  .info-card:hover{transform:translateY(-6px); box-shadow:0 0 0 4px rgba(255,255,255,.65), 0 24px 48px -20px rgba(169,106,112,.42)}
+  .frame-corner{position:absolute; color:#C9A063; z-index:2; pointer-events:none}
+  .frame-corner svg{display:block}
+  .frame-corner.tl{top:9px; left:9px}
+  .frame-corner.tr{top:9px; right:9px}
+  .frame-corner.bl{bottom:9px; left:9px}
+  .frame-corner.br{bottom:9px; right:9px}
+  .info-card .en{display:block; margin-bottom:16px}
+  .cal-page{display:inline-block; background:#fff; border:1px solid var(--line); box-shadow:0 8px 20px -10px rgba(169,106,112,.3)}
+  .cal-top{background:linear-gradient(135deg, var(--rose), var(--rose-deep)); color:#fff;
+    font-size:.82rem; letter-spacing:.45em; padding:8px 34px 6px; text-indent:.45em}
+  .cal-day{font-size:4.6rem; line-height:1.1; color:var(--rose-deep); font-weight:600;
+    padding:6px 34px 0; font-variant-numeric:tabular-nums}
+  .cal-wk{font-size:.85rem; color:var(--ink); padding:0 34px 18px; letter-spacing:.3em}
+  .cal-rule{width:64%; margin:0 auto; border-top:1px dashed var(--line); position:relative}
+  .cal-rule::before, .cal-rule::after{content:""; position:absolute; top:-5px; width:9px; height:9px; border-radius:50%;
+    background:var(--cream); border:1px solid var(--line)}
+  .cal-rule::before{left:-14px} .cal-rule::after{right:-14px}
+  .cal-time{display:flex; justify-content:center; gap:26px; margin-top:20px}
+  .cal-time .t-num{font-size:1.7rem; color:var(--rose-deep); font-variant-numeric:tabular-nums; line-height:1.3}
+  .cal-time .t-lab{font-size:.68rem; letter-spacing:.3em; color:var(--rose)}
+  .cal-note{margin-top:16px; font-size:.82rem; color:var(--ink); letter-spacing:.2em}
+  .venue-name{font-size:1.5rem; color:var(--rose-deep); letter-spacing:.18em; margin-bottom:6px}
+  .venue-sub{font-style:italic; color:var(--rose); font-size:.78rem; letter-spacing:.3em; text-transform:uppercase; margin-bottom:18px}
+  .venue-addr{font-size:.95rem; color:var(--ink); line-height:2}
+  .venue-addr b{color:var(--rose-deep); font-weight:600}
+  .venue-divider{width:56px; height:1px; background:var(--line); margin:18px auto}
+  .btn-nav{
+    margin-top:22px; padding:12px 40px; background:var(--rose); color:#fff; border:none; cursor:pointer;
+    font-family:var(--serif); font-size:.85rem; letter-spacing:.35em; border-radius:2px; min-height:44px;
+    box-shadow:0 10px 22px -10px rgba(169,106,112,.55); transition:box-shadow .3s, background .3s}
+  .btn-nav:active{background:var(--rose-deep)}
+  @media (hover:hover){ .btn-nav:hover{background:var(--rose-deep); box-shadow:0 14px 28px -10px rgba(169,106,112,.65)} }
+
+  /* ============ 倒计时（礼盒画框 + 两行，DAYS 3D 浮动） ============ */
+  .cd-anchor{scroll-margin-top:56px}
+  .countdown{max-width:560px; margin:70px auto 0; position:relative; text-align:center}
+  .cd-panel{position:relative; padding:48px 30px 42px;
+    background:linear-gradient(165deg, rgba(255,255,255,.92) 0%, rgba(250,236,240,.75) 55%, rgba(246,221,227,.5) 100%);
+    border:1px solid var(--rose);
+    box-shadow:0 0 0 4px rgba(255,255,255,.65), 0 0 0 5px var(--line), 0 30px 60px -28px rgba(169,106,112,.45)}
+  .cd-panel::before{content:""; position:absolute; inset:9px; border:1px dashed rgba(201,138,142,.45); pointer-events:none}
+  .cd-ribbon{position:absolute; top:-15px; left:50%; transform:translateX(-50%); white-space:nowrap;
+    background:linear-gradient(135deg, var(--rose), var(--rose-deep)); color:#fff;
+    font-size:.72rem; letter-spacing:.45em; text-indent:.45em; padding:7px 26px;
+    box-shadow:0 8px 18px -8px rgba(169,106,112,.6)}
+  .cd-ribbon::before, .cd-ribbon::after{content:""; position:absolute; top:0}
+  .cd-ribbon::before{left:-9px; border-top:15px solid var(--rose-deep); border-left:9px solid transparent; transform:skewX(-18deg)}
+  .cd-ribbon::after{right:-9px; border-top:15px solid var(--rose-deep); border-right:9px solid transparent; transform:skewX(18deg)}
+  .cd-corner{position:absolute; color:var(--rose); font-size:14px; opacity:.75; line-height:1}
+  .cd-corner.tl{top:14px; left:16px} .cd-corner.tr{top:14px; right:16px}
+  .cd-corner.bl{bottom:14px; left:16px} .cd-corner.br{bottom:14px; right:16px}
+  .cd-stage{perspective:800px; margin-top:8px}
+  .cd-days{display:inline-block; transform-style:preserve-3d; animation:cdFloat 3.2s ease-in-out infinite;
+    font-size:clamp(3.4rem,10vw,5.4rem); line-height:1.05; color:var(--rose-deep); font-variant-numeric:tabular-nums;
+    text-shadow:0 1px 0 #E3B7BC, 0 2px 0 #D8A2A8, 0 3px 0 #CD8D94, 0 6px 14px rgba(169,106,112,.4)}
+  .cd-days-lab{font-size:.8rem; letter-spacing:.5em; color:var(--rose); margin-top:6px}
+  @keyframes cdFloat{
+    0%,100%{transform:rotateX(14deg) rotateZ(-1deg) translateY(0)}
+    50%{transform:rotateX(9deg) rotateZ(1deg) translateY(-12px)}
+  }
+  .cd-row{display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:28px}
+  .cd-cell{min-width:88px; padding:14px 10px; background:rgba(255,255,255,.8); border:1px solid var(--line);
+    box-shadow:0 6px 16px -10px rgba(169,106,112,.35)}
+  .cd-num{font-size:1.6rem; color:var(--rose-deep); font-variant-numeric:tabular-nums; line-height:1.2}
+  .cd-lab{font-size:.7rem; letter-spacing:.3em; color:var(--rose)}
+
+  /* ============ RSVP ============ */
+  #rsvp{background:linear-gradient(180deg,transparent, rgba(246,221,227,.28) 30%, rgba(246,221,227,.28) 70%, transparent)}
+  .rsvp-form{max-width:560px; margin:0 auto; display:grid; gap:22px}
+  .field label{display:block; font-size:.8rem; letter-spacing:.25em; color:var(--rose); margin-bottom:8px}
+  .field input,.field textarea,.field select{
+    width:100%; padding:14px 16px; font-family:var(--serif); font-size:16px; color:var(--ink);
+    background:rgba(255,255,255,.7); border:1px solid var(--line); outline:none; border-radius:2px;
+    transition:border-color .3s}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--rose)}
+  .field textarea{min-height:110px; resize:vertical}
+  .field-row{display:grid; grid-template-columns:1fr 1fr; gap:22px}
+  .btn-submit{
+    justify-self:center; padding:16px 64px; margin-top:6px; background:var(--rose); color:#fff;
+    border:none; font-family:var(--serif); font-size:.9rem; letter-spacing:.4em; cursor:pointer;
+    border-radius:2px; min-height:44px}
+  .btn-submit:active{background:var(--rose-deep)}
+  @media (hover:hover){ .btn-submit:hover{background:var(--rose-deep)} }
+  .rsvp-thanks{text-align:center; padding:60px 30px; border:1px solid var(--line); background:rgba(255,255,255,.6)}
+  .rsvp-thanks h3{color:var(--rose-deep); font-size:1.3rem; margin-bottom:12px}
+  .rsvp-warn{color:#A44; font-size:.86rem; margin:8px 0 0; padding:8px 12px; background:rgba(255,200,200,.25); border-left:3px solid #C44; text-align:center}
+  .rsvp-prefill{color:var(--rose-deep); font-size:.82rem; letter-spacing:.05em; padding:6px 12px; background:rgba(201,138,142,.12); border-radius:2px; text-align:center}
+  .rsvp-reedit{display:inline-block; margin-top:18px; padding:8px 22px; border:1px solid var(--line); background:rgba(255,255,255,.6); color:var(--rose-deep); cursor:pointer; font-size:.78rem; letter-spacing:.3em}
+
+  footer{padding:70px 24px 50px; text-align:center; border-top:1px solid var(--line)}
+  footer .hero-names{font-size:1.5rem; color:var(--rose-deep)}
+  footer p{font-size:.78rem; color:var(--rose); letter-spacing:.3em; margin-top:14px}
+
+  #root:empty::after{
+    content:"❀ 加载中 Loading…"; position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--rose); font-size:.85rem; letter-spacing:.4em;
+    animation:breathe 1.6s ease-in-out infinite;
+  }
+
+  /* ============ 响应式 ============ */
+  @media (max-width:1024px){
+    .story-video-wrap.is-wide .gl-box{aspect-ratio:16/10}
+  }
+  @media (max-width:640px){
+    .block{padding:80px 0}
+    .invite-card{padding:50px 22px}
+    .info-grid{grid-template-columns:1fr}
+    .field-row{grid-template-columns:1fr}
+    .cd-cell{min-width:70px; padding:12px 8px}
+    .cd-num{font-size:1.4rem}
+    .ph{aspect-ratio:4/3}
+    .cd-ribbon{font-size:.62rem; padding:6px 16px; letter-spacing:.28em; text-indent:.28em}
+    .cd-panel{padding:42px 18px 36px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .reveal{transition:none; opacity:1; transform:none}
+    .scroll-hint{animation:none}
+    .cd-days{animation:none}
+    .vtext b{animation:none}
+    .story-photo{transition:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+<script src="./assets/vendor/react-umd.js"></script>
+<script src="./assets/vendor/react-dom-umd.js"></script>
+<script src="./assets/vendor/swiper-bundle.min.js"></script>
+<link rel="stylesheet" href="./assets/vendor/swiper-bundle.min.css">
+<script type="importmap">
+{
+  "imports": {
+    "htm": "./assets/vendor/htm.mjs",
+    "three": "./assets/vendor/three.mjs"
+  }
+}
+</script>
+</head>
+<body>
+<div id="root"></div>
+<div id="err" style="position:fixed;top:0;left:0;z-index:9999;background:#fff;color:#900;font:12px monospace;padding:6px 10px;max-width:100%;white-space:pre-wrap;display:none"></div>
+<script>
+(function(){
+  /* R13:JS 错误轻量上报（每会话最多 3 条，随 /api/visit 的 extra 字段入库） */
+  function show(msg){ document.title = "ERR: " + msg; var e = document.getElementById("err"); e.style.display="block"; e.textContent += msg + "\n";
+    try {
+      var n = parseInt(sessionStorage.getItem("errN") || "0", 10);
+      if(n < 3){ sessionStorage.setItem("errN", String(n+1));
+        fetch("/api/visit", { method:"POST", headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify({ ref: location.href.slice(0,120), lang: navigator.language, tz: "", jsError: String(msg).slice(0,200) }) }).catch(function(){});
+      }
+    } catch(e2){}
+  }
+  addEventListener("error", function(ev){ show((ev.message||"error") + " @" + (ev.filename||"") + ":" + (ev.lineno||0)); });
+  addEventListener("unhandledrejection", function(ev){ show("rejection: " + (ev.reason && (ev.reason.stack || ev.reason.message) || ev.reason)); });
+})();
+</script>
+
+<script type="module">
+import htm from "htm";
+import * as THREE from "three";
+
+const React = window.React;
+const { createRoot } = window.ReactDOM;
+const html = htm.bind(React.createElement);
+const CFG = window.__WEDDING_CONFIG__;
+
+/* ?shape= URL 覆盖（预览各主视觉方案用，不改代码即可对比） */
+try {
+  const __shape = new URLSearchParams(location.search).get("shape");
+  if(__shape) CFG.heroShape = Object.assign({}, CFG.heroShape || {}, { type: __shape });
+} catch(e){}
+
+/* 动效偏好：系统设置 或 ?nomotion=1 覆盖（Hero3D 与 Gallery 共享） */
+const PREFERS_REDUCED_MOTION = (typeof matchMedia === "function")
+  ? matchMedia("(prefers-reduced-motion: reduce)").matches
+  : false;
+const REDUCE_MOTION = PREFERS_REDUCED_MOTION ||
+  (() => { try { return new URLSearchParams(location.search).get("nomotion") === "1"; } catch(e){ return false; } })();
+
+/* ================================================================
+ * Hero3D — Three.js + 自定义 GLSL（云雾背景 + 永恒结 + 花瓣）
+ * ================================================================ */
+function Hero3D(){
+  const mountRef = React.useRef(null);
+  const photoRef = React.useRef(null);
+
+  React.useEffect(() => {
+    const mount = mountRef.current;
+    /* 动效偏好：移动端检测（共享全局 REDUCE_MOTION 标志） */
+    const ua = navigator.userAgent;
+    const isCoarsePointer = matchMedia("(pointer: coarse)").matches;
+    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|Touch/i.test(ua);
+    const isLowPower = isCoarsePointer || isMobileUA;
+    const reduceMotion = REDUCE_MOTION;
+    let renderer;
+    try {
+      /* 移动/低性能设备关闭抗锯齿省电(R16) */
+      renderer = new THREE.WebGLRenderer({ antialias: !isLowPower, alpha: true, powerPreference:"high-performance" });
+    } catch(e){ return; }
+    renderer.setClearColor(0x000000, 0);
+    const host = mount.parentElement || mount;  /* 以 #hero-gl 为尺寸基准（mount 为空 div 高度 0） */
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    mount.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, host.clientWidth/host.clientHeight, .1, 100);
+    camera.position.set(0, 0, 9);
+
+    const uniforms = {
+      uTime:{value:0}, uScroll:{value:0}, uBurst:{value:0},
+      uMouse:{value:new THREE.Vector2(0,0)}, uRes:{value:new THREE.Vector2(1,1)},
+      uPhoto:{value:0}, uPhotoDim:{value:.42}
+    };
+
+    /* 自定义背景：照片层位于透明画布之下，dim 控制云雾让透程度 */
+    const hb = CFG.heroBg;
+    if(hb && hb.url && photoRef.current){
+      uniforms.uPhotoDim.value = (hb.dim == null) ? .42 : Math.max(0, Math.min(.85, hb.dim));
+      const img = new Image();
+      img.onload = () => {
+        if(!photoRef.current) return;
+        photoRef.current.style.backgroundImage = `url("${hb.url}")`;
+        photoRef.current.style.display = "block";
+        photoRef.current.style.filter = hb.blur ? `blur(${hb.blur}px) saturate(1.06)` : "saturate(1.06)";
+        uniforms.uPhoto.value = 1;
+        bg.visible = false;  /* 半透明云雾会在透明通道后画而盖住永恒结，启用照片时直接隐藏 */
+      };
+      img.src = hb.url;
+    }
+
+    const bgFrag = `
+      precision highp float;
+      uniform float uTime; uniform vec2 uRes; uniform float uScroll; uniform float uBurst;
+      uniform float uPhoto; uniform float uPhotoDim;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float noise(vec2 p){
+        vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+                   mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+      }
+      float fbm(vec2 p){
+        float v=0., a=.5;
+        for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; }
+        return v;
+      }
+      void main(){
+        vec2 uv = gl_FragCoord.xy/uRes;
+        vec2 q = uv*vec2(uRes.x/uRes.y,1.0)*1.6;
+        float t = uTime*.03;
+        float clouds = fbm(q + vec2(t, -t*.6) + uScroll*.8);
+        float clouds2 = fbm(q*2.1 - vec2(t*1.3, t*.4) + uScroll*1.4);
+        vec3 cream = vec3(1.0, .976, .961);
+        vec3 pink  = vec3(.965, .867, .890);
+        vec3 rose  = vec3(.910, .776, .800);
+        vec3 col = mix(cream, pink, smoothstep(.35, .75, clouds));
+        col = mix(col, rose, smoothstep(.62, .95, clouds2)*.6);
+        col += vec3(.05, .02, .02) * pow(1.-uv.y, 2.2);
+        col += vec3(.18, .08, .06) * uBurst * (.6 + .4*sin(uTime*24.));
+        float vig = smoothstep(1.25, .35, length(uv-.5));
+        col *= mix(.82, 1., vig);
+        col += (hash(gl_FragCoord.xy + fract(uTime))-.5)*.018;
+        float a = mix(1.0, clamp(1.0 - uPhotoDim, 0.15, 1.0), uPhoto);
+        gl_FragColor = vec4(col, a);
+      }`;
+    const bg = new THREE.Mesh(
+      new THREE.PlaneGeometry(2,2),
+      new THREE.ShaderMaterial({
+        uniforms, transparent:true, depthTest:false, depthWrite:false,
+        vertexShader:`void main(){ gl_Position = vec4(position.xy, 0.999, 1.); }`,
+        fragmentShader:bgFrag
+      })
+    );
+    bg.frustumCulled = false;
+    scene.add(bg);
+
+    /* ---------- 主视觉图案（★heroShape 可配置，默认双心一箭）
+       材质：圣白透粉玻璃质感 —— 面部半透、fresnel 边缘趋于实，弱遮挡文字 ---------- */
+    const shapeCfg = CFG.heroShape || {};
+    const shapeType = shapeCfg.type || "particle-heart";
+    const heroMat = new THREE.ShaderMaterial({
+      uniforms:{ uTime:uniforms.uTime, uBurst:uniforms.uBurst,
+                 uMotion:{value: REDUCE_MOTION ? 0 : 1},
+                 uOpacity:{value: Math.max(.15, Math.min(1, (shapeCfg.opacity == null) ? .72 : shapeCfg.opacity))} },
+      transparent:true, depthWrite:false, side:THREE.DoubleSide,
+      vertexShader:`
+        uniform float uTime; uniform float uBurst; uniform float uMotion;
+        varying vec3 vN; varying vec3 vPos; varying float vWave;
+        void main(){
+          vN = normalMatrix * normal;
+          float breathe = sin(uTime*.8 + position.y*2.2 + position.x*1.7);
+          float amp = uMotion*.14 + uBurst*.28;
+          vec3 p = position + normal * breathe * amp;
+          vWave = breathe;
+          vec4 mv = modelViewMatrix * vec4(p, 1.);
+          vPos = mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader:`
+        precision highp float;
+        uniform float uTime; uniform float uBurst; uniform float uOpacity;
+        varying vec3 vN; varying vec3 vPos; varying float vWave;
+        void main(){
+          vec3 N = normalize(vN);
+          vec3 V = normalize(-vPos);
+          if(!gl_FrontFacing) N = -N;
+          vec3 white = vec3(1.0, .988, .982);
+          vec3 pink  = vec3(.992, .892, .916);
+          vec3 blush = vec3(.957, .735, .787);
+          float band = .5 + .5*sin(vWave*3.14159 + uTime*.55);
+          vec3 base = mix(white, pink, .28 + .28*band);
+          vec3 L1 = normalize(vec3(.8, 1., .6));
+          vec3 L2 = normalize(vec3(-.5, -.2, .6));
+          float diff = max(dot(N,L1),0.)*.6 + max(dot(N,L2),0.)*.2;
+          float fres = pow(1.-max(dot(N,V),0.), 1.9);
+          float spec = pow(max(dot(reflect(-L1, N), V), 0.), 26.);
+          vec3 col = base*(.8 + diff*.45)
+                   + vec3(1., .97, .96)*fres*(.45 + uBurst*.8)
+                   + vec3(1.)*spec*.45;
+          col = mix(col, blush, fres*.58);
+          col += vec3(.5)*uBurst*fres;
+          float a = clamp(uOpacity*(.58 + .52*fres) + uBurst*.25, 0., 1.);
+          gl_FragColor = vec4(col, a);
+        }`
+    });
+    /* 箭更实一些（+0.3 透明度），保证从透明心形前可读
+       注意：ShaderMaterial.clone() 会深拷贝 uniforms，uTime 必须重新绑回共享引用 */
+    const arrowMat = heroMat.clone();
+    arrowMat.uniforms.uOpacity.value = Math.min(1, heroMat.uniforms.uOpacity.value + .3);
+    arrowMat.uniforms.uTime = uniforms.uTime;
+    arrowMat.uniforms.uBurst = uniforms.uBurst;
+    arrowMat.uniforms.uMotion = heroMat.uniforms.uMotion;
+
+    function heartGeo(unit, depth){
+      const s = new THREE.Shape();
+      s.moveTo(5, 5);
+      s.bezierCurveTo(5, 5, 4, 0, 0, 0);
+      s.bezierCurveTo(-6, 0, -6, 7, -6, 7);
+      s.bezierCurveTo(-6, 11, -3, 15.4, 5, 19);
+      s.bezierCurveTo(12, 15.4, 16, 11, 16, 7);
+      s.bezierCurveTo(16, 7, 16, 0, 10, 0);
+      s.bezierCurveTo(7, 0, 5, 5, 5, 5);
+      const g = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: true,
+        bevelThickness: depth*.3, bevelSize: depth*.3, bevelSegments: 4, curveSegments: 32 });
+      g.center(); g.rotateZ(Math.PI); g.scale(unit, unit, unit);
+      return g;
+    }
+    /* 丘比特之箭：杆 + 锥头 + 三片绕杆 120° 分布的后掠羽 */
+    function buildArrow(len){
+      const g = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, len, 16), arrowMat);
+      shaft.rotation.z = Math.PI/2;
+      g.add(shaft);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(.17, .66, 20), arrowMat);
+      head.rotation.z = -Math.PI/2; head.position.x = len/2 + .32;
+      g.add(head);
+      const fletch = new THREE.Group();
+      fletch.position.x = -len/2 + .55;
+      [0, 2.094, 4.189].forEach(ang => {
+        const holder = new THREE.Group();
+        holder.rotation.x = ang;
+        const f = new THREE.Mesh(new THREE.BoxGeometry(.52, .026, .2), arrowMat);
+        f.position.set(.13, .115, 0);
+        f.rotation.z = .5;
+        holder.add(f);
+        fletch.add(holder);
+      });
+      g.add(fletch);
+      return g;
+    }
+    /* 经典粒子心：5000 点体积采样 + 轮廓偏置（移植自 refer 初版 Hero3D），
+       在浅色背景下用「玫瑰/香槟/暖白」三色点云呈现，避免加法混合被背景洗白。 */
+    function buildParticleHeart(){
+      const COUNT = 5000;
+      const M = 120;
+      const shape = new THREE.Shape();
+      for(let i=0;i<=M;i++){
+        const a = i/M*Math.PI*2;
+        const x = 16*Math.pow(Math.sin(a),3);
+        const y = 13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+        i===0 ? shape.moveTo(x/17,y/17) : shape.lineTo(x/17,y/17);
+      }
+      shape.closePath();
+      const outline = shape.getPoints(160);
+      let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+      outline.forEach(p=>{ minX=Math.min(minX,p.x); maxX=Math.max(maxX,p.x); minY=Math.min(minY,p.y); maxY=Math.max(maxY,p.y); });
+      function insideHeart(x,y){
+        let ins=false;
+        for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+          const xi=outline[i].x, yi=outline[i].y, xj=outline[j].x, yj=outline[j].y;
+          if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) ins=!ins;
+        }
+        return ins;
+      }
+      const pos = new Float32Array(COUNT*3);
+      const col = new Float32Array(COUNT*3);
+      const palette = [[0.84,0.34,0.43],[0.95,0.58,0.64],[0.84,0.64,0.32],[1.0,0.90,0.90]];
+      let i=0;
+      while(i<COUNT){
+        let x,y,z;
+        if(Math.random()<0.42){
+          const seg = Math.random()*outline.length, i0=seg|0;
+          const p0=outline[i0], p1=outline[(i0+1)%outline.length], f=seg-i0;
+          x=(p0.x+(p1.x-p0.x)*f)*1.55;
+          y=(p0.y+(p1.y-p0.y)*f)*1.55+0.12;
+          z=(Math.random()-0.5)*0.95;
+        } else {
+          x=minX+Math.random()*(maxX-minX);
+          y=minY+Math.random()*(maxY-minY);
+          if(!insideHeart(x,y)) continue;
+          x*=1.55; y=y*1.55+0.12; z=(Math.random()-0.5)*0.95;
+        }
+        pos[i*3]=x; pos[i*3+1]=y; pos[i*3+2]=z;
+        const c = palette[(Math.random()*palette.length)|0];
+        col[i*3]=c[0]; col[i*3+1]=c[1]; col[i*3+2]=c[2];
+        i++;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos,3));
+      geo.setAttribute("color", new THREE.BufferAttribute(col,3));
+      const cv = document.createElement("canvas"); cv.width=cv.height=64;
+      const ctx = cv.getContext("2d");
+      const g = ctx.createRadialGradient(32,32,0,32,32,32);
+      g.addColorStop(0,"rgba(255,255,255,1)");
+      g.addColorStop(.38,"rgba(255,255,255,.62)");
+      g.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=g; ctx.fillRect(0,0,64,64);
+      const tex = new THREE.CanvasTexture(cv);
+      const mat = new THREE.PointsMaterial({
+        map:tex, size:.078, vertexColors:true, transparent:true,
+        opacity:.92, depthWrite:false, sizeAttenuation:true
+      });
+      const pts = new THREE.Points(geo, mat);
+      pts.scale.setScalar(1.42);
+      return pts;
+    }
+    function buildHeroObject(){
+      const group = new THREE.Group();
+      const rig = { group, hearts: [], arrow: null, arrowBaseRz: 0, cfgScale: shapeCfg.scale || 1 };
+      function addHeart(x, y, z, unit, depth, rz, phase){
+        const m = new THREE.Mesh(heartGeo(unit, depth), heroMat);
+        m.position.set(x, y, z); m.rotation.z = rz;
+        group.add(m);
+        rig.hearts.push({ mesh: m, baseX: x, baseRz: rz, phase });
+        return m;
+      }
+      if(shapeType === "twin-heart-arrow"){
+        /* 双心相依（左小右大、相向轻倾）+ 一箭斜穿双心 */
+        addHeart(-1.02, .1, 0, .105, 2.4, -.13, 0);
+        addHeart(1.02, -.02, .12, .122, 2.8, .1, 2.4);
+        rig.arrow = buildArrow(5.6);
+        rig.arrowBaseRz = .64;
+        rig.arrow.rotation.z = rig.arrowBaseRz;
+        group.add(rig.arrow);
+      } else if(shapeType === "heart-arrow"){
+        addHeart(0, 0, 0, .155, 3.2, 0, 0);
+        rig.arrow = buildArrow(4.6);
+        rig.arrowBaseRz = .62;
+        rig.arrow.rotation.z = rig.arrowBaseRz;
+        rig.arrow.position.z = .2;
+        group.add(rig.arrow);
+      } else if(shapeType === "rings-heart"){
+        /* 双戒相扣 + 悬浮小爱心（v8 定稿默认） */
+        const geo = new THREE.TorusGeometry(1.02, .21, 32, 96);
+        const a = new THREE.Mesh(geo, heroMat); a.position.x = -.58; a.rotation.y = -.42;
+        const b = new THREE.Mesh(geo, heroMat); b.position.x = .58; b.rotation.y = .42;
+        group.add(a, b);
+        addHeart(0, .12, .5, .072, 1.5, 0, 1.2);
+      } else if(shapeType === "heart"){
+        addHeart(0, 0, 0, .155, 3.2, 0, 0);
+      } else if(shapeType === "torus"){
+        group.add(new THREE.Mesh(
+          new THREE.TorusGeometry(shapeCfg.radius||1.55, shapeCfg.tube||.5, 32, 96), heroMat));
+      } else if(shapeType === "rings"){
+        const geo = new THREE.TorusGeometry(shapeCfg.radius||1.22, shapeCfg.tube||.24, 32, 96);
+        const a = new THREE.Mesh(geo, heroMat); a.position.x = -.72; a.rotation.y = -.35;
+        const b = new THREE.Mesh(geo, heroMat); b.position.x = .72; b.rotation.y = .35;
+        group.add(a, b);
+      } else if(shapeType === "mobius"){
+        /* 莫比乌斯环：只有一个面、一条边 —— 循环往复、生生世世、无尽的爱。
+           Three.js 无内置，用参数曲面手工生成（沿环向 u，带宽方向 v 半扭转） */
+        const R = shapeCfg.radius || 1.6, W = shapeCfg.tube || .42;
+        const US = 240, VS = 26;
+        const vp = new Float32Array((US+1)*(VS+1)*3);
+        const ib = [];
+        for(let i=0;i<=US;i++){
+          const u = i/US*Math.PI*2;
+          for(let j=0;j<=VS;j++){
+            const v = (j/VS - .5)*2*W, k = (i*(VS+1)+j)*3;
+            vp[k]   = (R + v*Math.cos(u/2))*Math.cos(u);
+            vp[k+1] = (R + v*Math.cos(u/2))*Math.sin(u);
+            vp[k+2] = v*Math.sin(u/2);
+          }
+        }
+        for(let i=0;i<US;i++) for(let j=0;j<VS;j++){
+          const a = i*(VS+1)+j, b = a+1, c = a+VS+1, d = c+1;
+          ib.push(a, c, b, b, c, d);
+        }
+        const mg = new THREE.BufferGeometry();
+        mg.setAttribute("position", new THREE.BufferAttribute(vp, 3));
+        mg.setIndex(ib);
+        mg.computeVertexNormals();
+        group.add(new THREE.Mesh(mg, heroMat));
+      } else if(shapeType === "infinity"){
+        /* 无限符号 ∞（双纽线）：无始无终、永恒的爱。
+           沿 Gerono 双纽线扫管，交叉处做 z 向错位，形成"编织穿插"的立体感 */
+        const R = shapeCfg.radius || 1.8, tb = shapeCfg.tube || .17;
+        const pts = [], M = 240;
+        for(let i=0;i<M;i++){
+          const t = i/M*Math.PI*2;
+          pts.push(new THREE.Vector3(Math.cos(t)*R, Math.sin(2*t)*R*.42, Math.sin(t)*.26));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts, true);
+        group.add(new THREE.Mesh(
+          new THREE.TubeGeometry(curve, 340, tb, 18, true), heroMat));
+      } else if(shapeType === "tongxin"){
+        /* 方胜同心：两个菱形环直角相扣 ——「同心方胜」「同心永结」，
+           寓意良缘喜结、琴瑟和谐（方胜 = 两个菱形互相联结，喻"同心"） */
+        const A = shapeCfg.radius || 1.32, ratio = .66, w = .34, dp = .2;
+        function loz(a, b){
+          const s = new THREE.Shape();
+          s.moveTo(0, b); s.lineTo(a, 0); s.lineTo(0, -b); s.lineTo(-a, 0); s.closePath();
+          return s;
+        }
+        function lozFrame(a, b){
+          const s = loz(a, b);
+          s.holes.push(new THREE.Path(loz(a*(1-w), b*(1-w)).getPoints(48)));
+          return s;
+        }
+        const eg = { depth: dp, bevelEnabled: true, bevelThickness: .05, bevelSize: .05,
+                     bevelSegments: 2, curveSegments: 12 };
+        const m1 = new THREE.Mesh(new THREE.ExtrudeGeometry(lozFrame(A, A*ratio), eg), heroMat);
+        const m2 = new THREE.Mesh(new THREE.ExtrudeGeometry(lozFrame(A*ratio, A), eg), heroMat);
+        m2.position.z = dp*.55;          /* 错位，形成"相扣"而非重叠 */
+        group.add(m1, m2);
+      } else if(shapeType === "bingdi"){
+        /* 并蒂莲：一蒂双花 ——「并蒂同心」「花开并蒂」，
+           杜甫"俱飞蛱蝶之相逐，并蒂芙蓉本自双"；寓意夫妻恩爱、形影相随、同心到老。
+           三层花瓣（外→内 尺寸递减、外倾递增），玻璃材质下如玉雕 */
+        function petalGeo(len, wid){
+          const s = new THREE.Shape();
+          s.moveTo(0, 0);
+          s.bezierCurveTo(wid, len*.24, wid*.7, len*.8, 0, len);
+          s.bezierCurveTo(-wid*.7, len*.8, -wid, len*.24, 0, 0);
+          const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelEnabled: true,
+            bevelThickness: .025, bevelSize: .025, bevelSegments: 2, curveSegments: 16 });
+          g.center();
+          return g;
+        }
+        const LAYERS = [[9, .95, .60], [8, .74, .95], [7, .52, 1.22]]; /* [瓣数, 瓣长, 外倾] */
+        function lotus(scale){
+          const inner = new THREE.Group();
+          LAYERS.forEach(function(L, li){
+            const len = L[1], geo = petalGeo(len, len*.34);
+            for(let i=0;i<L[0];i++){
+              const pivot = new THREE.Group();
+              pivot.rotation.y = i/L[0]*Math.PI*2 + li*.34;   /* 逐层错开半瓣，避免重叠 */
+              const tilt = new THREE.Group();
+              tilt.rotation.x = L[2];                          /* +Y 倒向 +Z = 花瓣外张 */
+              const m = new THREE.Mesh(geo, heroMat);
+              m.position.y = len*.5*scale;                     /* 瓣根落在花心 */
+              m.scale.setScalar(scale);
+              tilt.add(m); pivot.add(tilt); inner.add(pivot);
+            }
+          });
+          inner.rotation.x = Math.PI/2;   /* 花盘转向镜头(+Z) */
+          return inner;
+        }
+        function oneLotus(scale, x, y, z, rz){
+          const wrap = new THREE.Group();
+          wrap.add(lotus(scale));
+          wrap.position.set(x, y, z); wrap.rotation.z = rz;
+          return wrap;
+        }
+        group.add(oneLotus(1.0, -.66, .22, 0, -.16), oneLotus(.9, .66, -.04, .1, .13));
+        /* 共蒂短茎（"并蒂"之"蒂"） */
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(.045, .075, .95, 14), heroMat);
+        stem.position.set(0, -.78, 0);
+        group.add(stem);
+      } else if(shapeType === "particle-heart"){
+        group.add(buildParticleHeart());
+      } else {  /* knot：原永恒结（保留兼容） */
+        group.add(new THREE.Mesh(
+          new THREE.TorusKnotGeometry(shapeCfg.radius||1.9, shapeCfg.tube||.52, 220, 40, shapeCfg.p||2, shapeCfg.q||3),
+          heroMat));
+      }
+      return rig;
+    }
+    const heroRig = buildHeroObject();
+    const hero = heroRig.group;
+    const isKnot = shapeType === "knot";
+    const motionK = REDUCE_MOTION ? 0 : 1;   /* 新摇曳动画的动效抑制系数 */
+    scene.add(hero);
+
+    const isMobile = host.clientWidth < 640;
+    const N = reduceMotion ? 50 : (isLowPower ? (isMobile ? 80 : 140) : (isMobile ? 140 : 260));
+    const pos = new Float32Array(N*3), seed = new Float32Array(N);
+    for(let i=0;i<N;i++){
+      pos[i*3]   = (Math.random()-.5)*16;
+      pos[i*3+1] = (Math.random()-.5)*12;
+      pos[i*3+2] = (Math.random()-.5)*8 - 1;
+      seed[i] = Math.random()*1000;
+    }
+    const petalGeo = new THREE.BufferGeometry();
+    petalGeo.setAttribute("position", new THREE.BufferAttribute(pos,3));
+    petalGeo.setAttribute("aSeed", new THREE.BufferAttribute(seed,1));
+    const petals = new THREE.Points(petalGeo, new THREE.ShaderMaterial({
+      uniforms:{ uTime:uniforms.uTime, uScroll:uniforms.uScroll, uBurst:uniforms.uBurst },
+      transparent:true, depthWrite:false,
+      vertexShader:`
+        attribute float aSeed;
+        uniform float uTime; uniform float uScroll; uniform float uBurst;
+        varying float vSeed; varying float vDepth;
+        void main(){
+          vSeed = aSeed;
+          vec3 p = position;
+          float t = uTime;
+          p.x += sin(t*.4 + aSeed)*1.1;
+          p.z += cos(t*.3 + aSeed*1.3)*.8;
+          p.y += mod(aSeed*7.31 + t*(.35+fract(aSeed)*.4), 14.) - 7.;
+          p.y += uScroll*6.;
+          p.x += sin(uScroll*9. + aSeed)*uScroll*2.;
+          p.x += (fract(aSeed*3.7)-.5)*uBurst*6.;
+          p.y += (fract(aSeed*5.3)-.5)*uBurst*6.;
+          vec4 mv = modelViewMatrix*vec4(p,1.);
+          vDepth = -mv.z;
+          float size = 26. + fract(aSeed*2.1)*30.;
+          gl_PointSize = size * (9./-mv.z) * (1.+uBurst*.8);
+          gl_Position = projectionMatrix*mv;
+        }`,
+      fragmentShader:`
+        precision highp float;
+        uniform float uTime; varying float vSeed; varying float vDepth;
+        float petalSDF(vec2 p){
+          p.x = abs(p.x);
+          float d = length(p - vec2(.30,.10)) - .34;
+          d = min(d, length(p + vec2(0.,.28)) - .18);
+          return d;
+        }
+        void main(){
+          vec2 uv = gl_PointCoord*2.-1.;
+          float ang = vSeed + uTime*(fract(vSeed)*1.2-.6);
+          float c=cos(ang), s=sin(ang);
+          uv = mat2(c,-s,s,c)*uv;
+          float d = petalSDF(uv);
+          float a = smoothstep(.02,-.10,d);
+          if(a < .02) discard;
+          vec3 pink = vec3(.953,.776,.808);
+          vec3 rose = vec3(.910,.706,.737);
+          vec3 col = mix(pink, rose, fract(vSeed));
+          float fade = smoothstep(18., 6., vDepth);
+          gl_FragColor = vec4(col, a*.85*fade);
+        }`
+    }));
+    scene.add(petals);
+
+    let raf, running = true, t0 = performance.now();
+    /* 心跳双脉冲：周期 1.5s，主峰"咚"副峰"哒"（高斯脉冲近似），返回 0~1 */
+    function heartbeat(t, phase){
+      const T = 1.5;
+      const c = ((t + phase) % T) / T;
+      return Math.exp(-140*Math.pow(c - .12, 2)) + .55*Math.exp(-140*Math.pow(c - .34, 2));
+    }
+    function frame(now){
+      if(!running) return;
+      const t = (now - t0)/1000;
+      uniforms.uTime.value = t;
+      const scroll = Math.min(1, scrollY/Math.max(1, innerHeight));
+      uniforms.uScroll.value = scroll;
+      uniforms.uBurst.value += ((window.__burstTarget||0) - uniforms.uBurst.value)*.08;
+      const s = (1 - scroll*.25) * (host.clientWidth < 640 ? .58 : .8)
+              * heroRig.cfgScale * (1 + Math.sin(t*.85)*.022*motionK);
+      hero.scale.setScalar(s);
+      if(isKnot){
+        hero.rotation.y = t*.18*motionK + (window.__spinBoost||0);
+        hero.rotation.x = Math.sin(t*.2)*.18*motionK + scroll*.9;
+        hero.position.y = 0;
+      } else {
+        /* 动态范围加大：整体摇摆 + 浮沉 + 呼吸，双心相对开合，箭身轻摆
+           （reduced-motion 时 motionK=0，仅保留滚动退场与爆点交互） */
+        hero.rotation.y = Math.sin(t*.26)*.44*motionK + (window.__spinBoost||0);
+        hero.rotation.x = Math.sin(t*.19)*.16*motionK + scroll*.9;
+        hero.rotation.z = Math.sin(t*.23)*.05*motionK;
+        hero.position.y = (shapeCfg.y||0) + Math.sin(t*.5)*.3*motionK;
+        hero.position.x = Math.sin(t*.33)*.16*motionK;
+        heroRig.hearts.forEach(h => {
+          h.mesh.position.x = h.baseX + Math.sin(t*.55 + h.phase)*.16*motionK;
+          h.mesh.rotation.z = h.baseRz + Math.sin(t*.45 + h.phase)*.05*motionK;
+          /* 心跳双脉冲（lub-dub），每颗心相位错开；reduced-motion 时停跳 */
+          const hb = motionK ? heartbeat(t, h.phase) : 0;
+          h.mesh.scale.setScalar(1 + hb*.07);
+        });
+        if(heroRig.arrow) heroRig.arrow.rotation.z = heroRig.arrowBaseRz + Math.sin(t*.62)*.05*motionK;
+      }
+      camera.position.x += (uniforms.uMouse.value.x*1.6 - camera.position.x)*.04;
+      camera.position.y += (uniforms.uMouse.value.y*1.1 - camera.position.y)*.04;
+      camera.lookAt(0,0,0);
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+
+    function onMove(e){
+      uniforms.uMouse.value.set((e.clientX/innerWidth)*2-1, -((e.clientY/innerHeight)*2-1));
+    }
+    function onResize(){
+      const w = host.clientWidth, h = host.clientHeight;
+      camera.aspect = w/h; camera.updateProjectionMatrix();
+      renderer.setSize(w,h);
+      uniforms.uRes.value.set(w*renderer.getPixelRatio(), h*renderer.getPixelRatio());
+    }
+    uniforms.uRes.value.set(host.clientWidth*renderer.getPixelRatio(), host.clientHeight*renderer.getPixelRatio());
+    /* 指针视差仅在桌面 + 非 reduceMotion 时启用（移动端陀螺触发与耗电） */
+    if(!reduceMotion && !isLowPower) addEventListener("pointermove", onMove, {passive:true});
+    addEventListener("resize", onResize);
+    function onVis(){ running = !document.hidden; if(running){ t0 = performance.now() - uniforms.uTime.value*1000; raf = requestAnimationFrame(frame); } }
+    document.addEventListener("visibilitychange", onVis);
+
+    return () => {
+      running = false; cancelAnimationFrame(raf);
+      removeEventListener("pointermove", onMove);
+      removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVis);
+      renderer.dispose(); petalGeo.dispose();
+      if(renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return html`<div id="hero-gl">
+    <div class="hero-fallback"></div>
+    <div class="hero-photo" ref=${photoRef}></div>
+    <div ref=${mountRef}></div>
+  </div>`;
+}
+
+/* ---------- 爆点彩蛋：三连击 ---------- */
+function useBurstEasterEgg(){
+  React.useEffect(() => {
+    let clicks = [], burstTimer = null;
+    function onDown(e){
+      if(e.target.closest("input,textarea,select,button,a,.viewer,.carousel")) return;
+      const now = Date.now();
+      clicks = clicks.filter(t => now - t < 800);
+      clicks.push(now);
+      if(clicks.length >= 3){
+        clicks = [];
+        window.__burstTarget = 1;
+        window.__spinBoost = (window.__spinBoost||0) + Math.PI*2;
+        clearTimeout(burstTimer);
+        burstTimer = setTimeout(() => { window.__burstTarget = 0; }, 1600);
+      }
+    }
+    addEventListener("pointerdown", onDown);
+    return () => removeEventListener("pointerdown", onDown);
+  }, []);
+}
+
+/* ---------- 渐显 ---------- */
+function GuideMedia({ item }){
+  const list = item.gallery || [];
+  const [i, setI] = React.useState(0);
+  if (item.video) {
+    return html`<video class="guide-video" src=${item.video} poster=${item.img || ""} autoplay muted loop playsinline preload="metadata"></video>`;
+  }
+  if (!list.length) {
+    return item.img ? html`<img class="guide-img" src=${item.img} alt="" loading="lazy" />` : null;
+  }
+  const idx = Math.min(i, list.length - 1);
+  return html`<div class="guide-media">
+    <img class="guide-img" src=${list[idx]} alt="" loading="lazy" />
+    ${list.length > 1 ? html`<div class="g-nav">
+      <button type="button" aria-label="上一张" onClick=${() => setI((idx - 1 + list.length) % list.length)}>‹</button>
+      <button type="button" aria-label="下一张" onClick=${() => setI((idx + 1) % list.length)}>›</button>
+    </div>
+    <div class="g-dots">
+      ${list.map((_, k) => html`<button type="button" class=${k === idx ? "on" : ""} aria-label=${"第 " + (k + 1) + " 张"} onClick=${() => setI(k)}></button>`)}
+    </div>` : null}
+  </div>`;
+}
+
+function Reveal({ as="div", className="", children, ...rest }){
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const el = ref.current;
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if(en.isIntersecting){ el.classList.add("on"); io.disconnect(); } });
+    }, { threshold:.12 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return React.createElement(as, { ref, className: "reveal "+className, ...rest }, children);
+}
+
+/* ================================================================
+ * StoryVideo — 原生 <video> + CSS 滤镜（放弃 WebGL VideoTexture：解码/HDR/COR/多源 fallback 太脆弱）
+ *   优势：浏览器原生支持 MP4/WebM/MOV，<source> fallback 链自动处理多格式，CSS 滤镜视觉等同 WebGL 时代
+ * ================================================================ */
+function StoryVideo({ wide }){
+  const wrapRef = React.useRef(null);
+  React.useEffect(() => {
+    const wrap = wrapRef.current;
+    const video = wrap.querySelector("video");
+    const photoBox = wrap.querySelector(".story-photo");
+    const badge = () => wrap.querySelector(".story-video-badge");
+    const cfg = CFG.storyVideo || {};
+    /* fell 必须最先声明：下面 usePhoto() 可能在 sources 为空、或 video.load()
+       同步触发 source error 时立刻被调用。若声明靠后会撞 TDZ ——
+       "Cannot access 'fell' before initialization" */
+    let fell = false;
+    const sources = (Array.isArray(cfg.sources) ? cfg.sources :
+                     Array.isArray(cfg.url) ? cfg.url :
+                     cfg.url ? [cfg.url] : []).filter(Boolean);
+    const fallback = cfg.fallback || {};
+    const placeholderImg = cfg.poster || CFG.photo;
+
+    /* 视频属性：浏览器策略友好 */
+    video.loop = true; video.muted = true; video.playsInline = true;
+    video.autoplay = false; video.preload = "metadata";
+    if (cfg.crossOrigin) {
+      video.crossOrigin = cfg.crossOrigin;
+      video.setAttribute("crossorigin", cfg.crossOrigin);
+    }
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.setAttribute("x5-video-player-type", "h5");
+
+    /* 1) 无源：直接显示照片回退 */
+    if (sources.length === 0) {
+      usePhoto("PHOTO · 视频未找到");
+      return;
+    }
+    /* 2) 注入 <source>（浏览器原生的多格式 fallback 链 + 嗅探实际编码）
+       ⚠ <source> 的 error 事件不会冒泡到 <video>，必须挂在每个 source 上；
+         最后一个 source 失败 = 整条 fallback 链耗尽，才判定加载失败 */
+    sources.forEach((s, i) => {
+      const el = document.createElement("source");
+      el.src = s;
+      if (cfg.crossOrigin) el.setAttribute("crossorigin", cfg.crossOrigin);
+      el.addEventListener("error", () => {
+        if (i === sources.length - 1) usePhoto(fallback.loadError || "PHOTO · 视频加载失败");
+        /* 否则浏览器自动尝试下一个 source，无需干预 */
+      });
+      video.appendChild(el);
+    });
+    video.load();
+
+    /* 加载占位：视频出画前显示弱化海报（poster 可配，默认婚纱照），防黑块 */
+    photoBox.style.backgroundImage = "url(" + placeholderImg + ")";
+    photoBox.classList.add("is-loading");
+    photoBox.style.display = "block";
+    setBadge("LOADING…");
+
+    /* 3) 状态机（fell 已在块首声明） */
+    function usePhoto(reason){
+      if (fell) return; fell = true;
+      photoBox.classList.remove("is-loading");
+      photoBox.style.backgroundImage = "url(" + placeholderImg + ")";
+      photoBox.style.display = "block";
+      video.style.display = "none";
+      badge().textContent = reason;
+    }
+    function setBadge(t){ badge().textContent = t; }
+
+    video.addEventListener("loadeddata", () => {
+      setBadge("VIDEO · LOOP");
+      photoBox.classList.remove("is-loading");
+      photoBox.style.display = "none";
+      video.style.display = "block";
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    });
+    /* 直接 src 模式（未用 <source>）时错误才会落在 video 上，同样接住 */
+    video.addEventListener("error", () => {
+      const code = video.error ? video.error.code : 0;
+      const reason = code === 4 ? (fallback.format || "PHOTO · 视频格式不支持")
+                   : code === 2 ? (fallback.loadError || "PHOTO · 视频加载失败")
+                   : (fallback.notFound || "PHOTO · 视频未找到");
+      usePhoto(reason);
+    });
+    video.addEventListener("stalled", () => {
+      if (!video.paused) return; setBadge("LOADING…");
+    });
+    /* 兜底看门狗：source 链耗尽时 video 上不触发 error（networkState=NETWORK_NO_SOURCE），
+       每 1s 轮询快速判定；若仍在 NETWORK_LOADING（弱网慢速缓冲）则延长等待，不误杀 */
+    const t0w = Date.now();
+    const elapsed = () => (Date.now() - t0w) / 1000;
+    let watchdogGrace = false;
+    const watchdog = setInterval(() => {
+      if (fell) { clearInterval(watchdog); return; }
+      if (video.readyState >= 2) { clearInterval(watchdog); return; }
+      if (video.networkState === 3 || video.error) {           /* NETWORK_NO_SOURCE / 直连失败 */
+        clearInterval(watchdog);
+        usePhoto(fallback.loadError || "PHOTO · 视频加载失败");
+        return;
+      }
+      if (!watchdogGrace && video.networkState === 1 && elapsed() > 10) { watchdogGrace = true; setBadge("LOADING…"); }
+      if (elapsed() > (watchdogGrace ? 24 : 10)) {             /* 超时仍未出画面 */
+        clearInterval(watchdog);
+        usePhoto(fallback.notFound || "PHOTO · 视频未找到");
+      }
+    }, 1000);
+
+    /* 4) 进入视口才播放（省电） */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (video.style.display === "none") return;
+        if (en.isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      });
+    }, { threshold:.2 });
+    io.observe(wrap);
+
+    return () => { clearInterval(watchdog); io.disconnect(); video.pause(); };
+  }, []);
+
+  return html`<div class=${"story-video-wrap reveal" + (wide ? " is-wide" : "")} ref=${wrapRef}>
+    <div class="gl-box">
+      <div class="story-video-badge">VIDEO · LOOP</div>
+      <div class="story-photo"></div>
+      <video muted=${true} playsInline=${true} preload="metadata"></video>
+    </div>
+    <p class="story-video-cap">OUR LITTLE FILM · 湖畔四季</p>
+  </div>`;
+}
+
+/* ================================================================
+ * Gallery — Swiper Coverflow 3D 轮播（2s 自动循环）+ 点击 3D 弹层查看
+ *   每张图片左上角古装剧式竖排字幕（双列参差，gallery[].vtext 可自定义）
+ * ================================================================ */
+/* R3:图片加载完成淡入(所有内容图共用) */
+function markLoaded(e){ e.currentTarget.classList.add("loaded"); }
+
+/* 古装剧式竖排字幕（文人信札体）：Grid 显式定位 —— 右列=景句(高)+下方朱红落款章，
+   左列=纪年(低)，列间乌丝栏界格线；从右往左读 */
+function VText({ vt, seal }){
+  const cols = (vt || []).filter(Boolean);
+  if(!cols.length && !seal) return null;
+  return html`<span class="vtext" aria-hidden="true">
+    ${cols.slice(1).map((c, idx) => html`<b class="vcol-sub" key=${idx}>${c}</b>`)}
+    ${cols[0] ? html`<b class="vmain">${cols[0]}</b>` : null}
+    ${seal ? html`<i class="seal">${seal.length > 1 ? seal.split("").map((ch, i) => html`<span key=${i}>${ch}</span>`) : seal}</i>` : null}
+  </span>`;
+}
+
+function Gallery(){
+  const items = React.useMemo(() => {
+    const g = (CFG.gallery && CFG.gallery.length) ? CFG.gallery : [];
+    return g.map(x => ({
+      src: x.src || CFG.photo,
+      label: x.label || "",
+      pos: x.pos || "50% 50%",
+      vtext: Array.isArray(x.vtext) ? x.vtext.filter(Boolean)
+           : x.vtext ? String(x.vtext).split("|").filter(Boolean) : [],
+      seal: (x.seal || "").slice(0, 2)
+    }));
+  }, []);
+  const [viewer, setViewer] = React.useState(-1);
+  const count = items.length;
+
+  /* Swiper 初始化（loop 无限循环 + coverflow 3D + 2s 自动播放） */
+  React.useEffect(() => {
+    const root = document.getElementById("gallery3d-root");
+    if(!root || !window.Swiper) return;
+    const sw = new window.Swiper(root.querySelector(".swiper"), {
+      effect: "coverflow",
+      grabCursor: true,
+      centeredSlides: true,
+      loop: true,
+      speed: 750,
+      autoplay: { delay: 2000, disableOnInteraction: false },   /* 无条件自动轮播 */
+      keyboard: REDUCE_MOTION ? false : { enabled: true, onlyInViewport: true },   /* R7:键盘左右切换 */
+      coverflowEffect: { rotate: 26, stretch: 0, depth: 160, modifier: 1.35, slideShadows: false },
+      pagination: { el: root.querySelector(".swiper-pagination"), clickable: true },
+      breakpoints: {
+        0:   { slidesPerView: 1.35, spaceBetween: 10 },
+        768: { slidesPerView: 2.2,  spaceBetween: 18 }
+      }
+    });
+    return () => { sw.destroy(true, true); };
+  }, [count]);
+
+  /* 弹层：2s 自动播放（reduced-motion 时关闭）+ 键盘 ←/→/Esc + 焦点管理 + 背景锁滚动(R18) */
+  React.useEffect(() => {
+    if(viewer < 0) return;
+    document.body.style.overflow = "hidden";
+    const id = REDUCE_MOTION ? null : setInterval(() => setViewer(v => (v + 1) % count), 2000);
+    const onKey = e => {
+      if(e.key === "ArrowLeft") setViewer(v => (v - 1 + count) % count);
+      else if(e.key === "ArrowRight") setViewer(v => (v + 1) % count);
+      else if(e.key === "Escape") setViewer(-1);
+    };
+    addEventListener("keydown", onKey);
+    /* 打开弹层即聚焦关闭按钮（键盘/读屏用户可直接 Esc 或 Enter 关闭） */
+    setTimeout(() => { const x = document.querySelector(".viewer-x"); if(x) x.focus({ preventScroll:true }); }, 60);
+    return () => { if(id) clearInterval(id); removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [viewer >= 0, count]);
+
+  return html`
+    <${Reveal} className="gallery3d" id="gallery3d-root">
+      <div class="swiper">
+        <div class="swiper-wrapper">
+          ${items.map((it, i) => html`<div class="swiper-slide" key=${i} onClick=${() => setViewer(i)}>
+            <div class="ph">
+              <img src=${it.src} alt=${it.label} style=${{ objectPosition: it.pos }} loading="lazy" decoding="async" onLoad=${markLoaded} />
+              <${VText} vt=${it.vtext} seal=${it.seal} />
+              <span>${it.label}</span>
+              <span class="tap-hint">CLICK · 3D VIEW</span>
+            </div>
+          </div>`)}
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    <//>
+    ${viewer >= 0 && html`<div class="viewer" role="dialog" aria-modal="true" aria-label=${T("viewer.label")} onClick=${() => setViewer(-1)}>
+      <figure class="viewer-card" onClick=${e => e.stopPropagation()}>
+        <button class="viewer-x" aria-label=${T("viewer.close")} onClick=${() => setViewer(-1)}>✕</button>
+        <${VText} vt=${items[viewer].vtext} seal=${items[viewer].seal} />
+        <button class="viewer-arrow viewer-prev" aria-label=${T("viewer.prev")} onClick=${() => setViewer((viewer - 1 + count) % count)}>‹</button>
+        <img src=${items[viewer].src} alt=${items[viewer].label} style=${{ objectPosition: items[viewer].pos }} onLoad=${markLoaded} />
+        <figcaption>${items[viewer].label} · ${(viewer+1)}/${count}</figcaption>
+        <button class="viewer-arrow viewer-next" aria-label=${T("viewer.next")} onClick=${() => setViewer((viewer + 1) % count)}>›</button>
+      </figure>
+    </div>`}
+  `;
+}
+
+/* ---------- 倒计时（礼盒画框 + 两行，DAYS 3D 浮动） ---------- */
+function Countdown(){
+  const target = React.useMemo(() => new Date(CFG.dateISO).getTime(), []);
+  const [now, setNow] = React.useState(Date.now());
+  React.useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const pad = n => String(n<10?"0"+n:n);
+  const d = Math.max(0, target - now);
+  const cells = [
+    [pad(Math.floor(d/36e5)%24), T("countdown.hrs")],
+    [pad(Math.floor(d/6e4)%60), T("countdown.min")],
+    [pad(Math.floor(d/1e3)%60), T("countdown.sec")]
+  ];
+  return html`<div class="countdown">
+    <div class="cd-panel">
+      <div class="cd-ribbon">${T("countdown.ribbon")}</div>
+      <span class="cd-corner tl">❀</span><span class="cd-corner tr">❀</span>
+      <span class="cd-corner bl">❀</span><span class="cd-corner br">❀</span>
+      <div class="cd-stage">
+        <div class="cd-days">${Math.floor(d/864e5)}</div>
+        <div class="cd-days-lab">${T("countdown.days")}</div>
+      </div>
+      <div class="cd-row">
+        ${cells.map(([n,l]) => html`<div class="cd-cell" key=${l}><div class="cd-num">${n}</div><div class="cd-lab">${l}</div></div>`)}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 去导航：桌面开高德网页版；移动端拉起高德 App，失败回落百度，再回落网页 ---------- */
+function goAmap(){
+  const { lng, lat, name } = CFG.amap;
+  const nm = encodeURIComponent(name || "婚礼地点");
+  const amapWeb  = `https://uri.amap.com/marker?position=${lng},${lat}&name=${nm}&src=wedding&callnative=1`;
+  const baiduWeb = `https://api.map.baidu.com/marker?location=${lat},${lng}&coordtype=gcj02&output=html&title=${nm}`;
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  if(!isIOS && !isAndroid){
+    window.open(amapWeb, "_blank", "noopener");
+    return;
+  }
+  const amapScheme = isIOS
+    ? `iosamap://view?sourceApplication=wedding&poiname=${nm}&lat=${lat}&lng=${lng}`
+    : `androidamap://view?sourceApplication=wedding&poiname=${nm}&lat=${lat}&lng=${lng}`;
+  const baiduScheme = `bdapp://map/marker?location=${lat},${lng}&coordtype=gcj02&title=${nm}&src=wedding`;
+  let jumpedToBaidu = false;
+  const t1 = setTimeout(() => {
+    if(document.visibilityState === "visible"){
+      jumpedToBaidu = true;
+      location.href = baiduScheme;
+      setTimeout(() => {
+        if(document.visibilityState === "visible") location.href = baiduWeb;
+      }, 1500);
+    }
+  }, 1800);
+  setTimeout(() => {
+    if(document.visibilityState === "visible" && !jumpedToBaidu){
+      clearTimeout(t1);
+      location.href = amapWeb;
+    }
+  }, 3400);
+  location.href = amapScheme;
+}
+
+/* ---------- 访问统计（每会话一次） ---------- */
+function useVisitTracking(){
+  React.useEffect(() => {
+    try {
+      if(sessionStorage.getItem("visited-v3")) return;
+      sessionStorage.setItem("visited-v3", "1");
+    } catch(e){}
+    fetch("/api/visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: document.referrer || "", lang: navigator.language, tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || "") })
+    }).catch(() => {});
+  }, []);
+}
+
+/* ---------- RSVP（防重复提交 + 提交态机 + 失败提示 + URL ?g= 宾客预填） ---------- */
+function Rsvp(){
+  const [saved, setSaved] = React.useState(null);
+  const [status, setStatus] = React.useState("idle");   // idle | sending | done | error
+  const [errMsg, setErrMsg] = React.useState("");
+  const [locked, setLocked] = React.useState(false);
+  /* 读 URL ?g=宾客名（URL 预填：分享给「张三」则 https://…/?g=张三 自动填名） */
+  const [prefillName] = React.useState(() => {
+    try {
+      const params = new URLSearchParams(location.search);
+      const g = params.get("g") || params.get("guest") || params.get("name");
+      return g ? g.slice(0, 40) : "";
+    } catch(e) { return ""; }
+  });
+  React.useEffect(() => {
+    try{ setSaved(JSON.parse(localStorage.getItem(CFG.rsvpStorageKey) || "null")); }catch(e){}
+  }, []);
+
+  /* 提交节流：同会话 5 秒内只允许一次 */
+  const lastSentRef = React.useRef(0);
+
+  const onSubmit = e => {
+    e.preventDefault();
+    if(status === "sending") return;
+    const now = Date.now();
+    if(now - lastSentRef.current < 5000){
+      setErrMsg(T("rsvp.errFast")); setStatus("error"); return;
+    }
+    lastSentRef.current = now;
+
+    const f = e.target;
+    const name = (f.name.value || "").trim();
+    if(!name){
+      setErrMsg(T("rsvp.errName")); setStatus("error");
+      f.name.focus();
+      return;
+    }
+    if(name.length > 40){
+      setErrMsg(T("rsvp.errNameLong")); setStatus("error"); return;
+    }
+    const msg = (f.msg.value || "").trim();
+    if(msg.length > 500){
+      setErrMsg(T("rsvp.errMsgLong")); setStatus("error"); return;
+    }
+
+    const d = { name, count:f.count.value, attend:f.attend.value, msg, at: now };
+    setStatus("sending"); setErrMsg("");
+    fetch("/api/rsvp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, count: Number(d.count), attend: d.attend, msg }),
+      signal: (typeof AbortController === "function") ? (new AbortController()).signal : undefined
+    }).then(r => {
+      if(r.ok){
+        /* 只有服务端确认写入才进入「已收到」，并落本地缓存。
+           旧实现在失败时也 setSaved + done，宾客看到感谢页、新人却收不到回执。 */
+        try{ localStorage.setItem(CFG.rsvpStorageKey, JSON.stringify(d)); }catch(err){}
+        setSaved(d); setStatus("done"); burst();
+      } else if(r.status === 403){
+        setStatus("error"); setErrMsg(T("rsvp.errGate"));
+      } else if(r.status === 429){
+        setStatus("error"); setErrMsg(T("rsvp.errRate"));
+      } else {
+        setStatus("error"); setErrMsg(T("rsvp.errSubmit", { code: r.status }));
+      }
+    }).catch(() => {
+      /* 失败绝不能显示「已收到」：那会让宾客以为回复成功，桌数与餐标全部少算 */
+      setStatus("error"); setErrMsg(T("rsvp.errNet"));
+    });
+  };
+
+  function burst(){
+    window.__burstTarget = 1;
+    setTimeout(() => { window.__burstTarget = 0; }, 1600);
+  }
+  /* 强制重发（清空 localStorage 允许再次提交） */
+  const onResend = () => {
+    try{ localStorage.removeItem(CFG.rsvpStorageKey); }catch(e){}
+    setSaved(null); setStatus("idle"); setErrMsg("");
+  };
+
+  if(saved){
+    const dt = new Date(CFG.dateISO);
+    const dstr = isNaN(dt.getTime()) ? "" :
+      (dt.getFullYear() + "." + String(dt.getMonth()+1).padStart(2,"0") + "." + String(dt.getDate()).padStart(2,"0"));
+
+    return html`<div class="rsvp-thanks on">
+      <h3>${T("rsvp.thanks")}</h3>
+      <p>${T("rsvp.thanksBody", { name: saved.name })}</p>
+      <p style=${{ fontSize: ".8rem", color: "var(--rose)", marginTop: "14px", letterSpacing: ".2em" }}>${dstr ? dstr + " · " : ""}${T("footer.note")}</p>
+      <button class="rsvp-reedit" onClick=${onResend} type="button">重新填写 / 修改回复</button>
+    </div>`;
+  }
+
+  const btnText = status === "sending" ? T("rsvp.sending") : T("rsvp.submit");
+  return html`<form class="rsvp-form" onSubmit=${onSubmit} novalidate>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-name">${T("rsvp.name")}</label>
+        <input id="f-name" name="name" type="text" required maxLength="40" placeholder=${T("rsvp.name.ph")} autocomplete="name" value=${prefillName} ${locked ? "disabled" : ""} />
+      </div>
+      <div class="field">
+        <label for="f-count">${T("rsvp.count")}</label>
+        <select id="f-count" name="count" ${locked ? "disabled" : ""}>
+          ${Array.from({length: 20}, (_, i) => html`<option value=${i+1}>${i+1} 人</option>`)}
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-attend">${T("rsvp.attend")}</label>
+      <select id="f-attend" name="attend" ${locked ? "disabled" : ""}>
+        <option value="yes">${T("rsvp.attendYes")}</option>
+        <option value="no">${T("rsvp.attendNo")}</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="f-msg">${T("rsvp.msg")}</label>
+      <textarea id="f-msg" name="msg" maxLength="500" placeholder=${T("rsvp.msgPh")} ${locked ? "disabled" : ""}></textarea>
+    </div>
+    ${prefillName && !locked ? html`<p class="rsvp-prefill">${T("rsvp.prefill", { name: prefillName })}</p>` : null}
+    ${status === "error" && html`<p class="rsvp-warn">⚠ ${errMsg}</p>`}
+    <button type="submit" class="btn-submit" disabled=${status === "sending"}>${btnText}</button>
+  </form>`;
+}
+
+/* ---------- 背景音乐 ---------- */
+function BgmButton(){
+  const [playing, setPlaying] = React.useState(false);
+  const audioRef = React.useRef(null);
+  React.useEffect(() => {
+    const a = new Audio(CFG.bgmUrl);
+    a.loop = true;
+    /* 只预读元数据：1.4MB 的音频不在首屏自动全量下载，首次点播放才拉取 */
+    a.preload = "metadata";
+    audioRef.current = a;
+    const onPlay = () => setPlaying(true);
+    const onPause = () => setPlaying(false);
+    a.addEventListener("play", onPlay);
+    a.addEventListener("pause", onPause);
+    return () => { a.pause(); a.removeEventListener("play", onPlay); a.removeEventListener("pause", onPause); };
+  }, []);
+  const toggle = () => {
+    const a = audioRef.current;
+    if(!a) return;
+    if(a.paused){
+      if(a.preload !== "auto"){ a.preload = "auto"; a.load(); }
+      a.play().catch(() => {});
+    } else { a.pause(); }
+  };
+  const lab = playing ? T("music.pause") : T("music.play");
+  return html`<button class=${"bgm-btn" + (playing ? " playing" : "")} aria-label=${lab} title=${lab} onClick=${toggle}>
+    <span class="bgm-icon">♫</span><span class="slash">/</span>
+  </button>`;
+}
+
+/* ---------- 语言切换器（仅小图标按钮） ---------- */
+function LangSwitcher(){
+  const [lang, setLang] = React.useState(LANG);
+  const toggle = () => {
+    const next = lang === "zh" ? "en" : "zh";
+    setLang(next);
+    try{ localStorage.setItem("wed-lang", next); }catch(e){}
+    /* 简单刷新：让全文本重渲染 */
+    location.href = location.pathname + "?lang=" + next + location.hash;
+  };
+  return html`<button class="lang-btn" onClick=${toggle} title="Switch language" aria-label="Switch language">
+    ${lang === "zh" ? "EN" : "中"}
+  </button>`;
+}
+
+/* ---------- 中式描边花角（参考请柬边框） ---------- */
+function FrameCorner({ pos }){
+  const rot = { tl: 0, tr: 90, br: 180, bl: 270 }[pos];
+  return html`<span class=${"frame-corner " + pos} aria-hidden="true">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor"
+      stroke-width="1.6" stroke-linecap="round" style=${{ transform: `rotate(${rot}deg)` }}>
+      <path d="M2 15 C2 7.3 7.3 2 15 2" />
+      <path d="M2 24 C4 11 11 4 24 2" stroke-width="1" />
+      <path d="M9 9 l4.6 0 l0 4.6 l-4.6 0 Z" fill="currentColor" stroke="none" opacity=".85" />
+    </svg>
+  </span>`;
+}
+
+/* ---------- 页面 ---------- */
+/* ================================================================
+ * i18n — 极简双语字典（zh / en）。扩展新语种：在 I18N 加键 → 加列
+ * ================================================================ */
+const I18N = {
+  zh: {
+    "hero.eyebrow": "Together with our families",
+    "hero.cn": "我们结婚了",
+    "hero.date": "OCTOBER 18, 2026",
+    "hero.scroll": "SCROLL",
+    "section.invite.title": "The Invitation",
+    "section.invite.body1": "亲爱的家人与朋友：",
+    "section.invite.body2": "当樱花落满肩头的季节，我们决定牵起彼此的手，走进人生新的篇章。谨于 {date}，在{venue}举行婚礼仪式。",
+    "section.invite.body3": "诚挚地邀请您，见证这一场关于爱的约定。",
+    "section.invite.sign": "敬邀",
+    "section.story.title": "Our Story",
+    "story.ch1.t": "初遇 · 一场春日的雨",
+    "story.ch1.p": "2019 年的四月，我们在同一家书店躲雨。他把伞递给了忘带伞的我，自己淋着雨走完了剩下的路。",
+    "story.ch2.t": "相恋 · 四季的陪伴",
+    "story.ch2.p": "从第一杯奶茶到第一千顿晚饭，从海边日出到山顶星空。七年时光，我们把彼此活成了习惯。",
+    "story.ch3.t": "承诺 · 余生请多指教",
+    "story.ch3.p": "2026 年春天，他在初遇的书店门口单膝跪地。这一次，换我把手交给他，走完一生的路。",
+    "story.ch1.q": "雨落下来，而我们刚好在同一屋檐。",
+    "story.ch2.q": "七年时光，把彼此活成了习惯。",
+    "story.ch3.q": "余生，请多指教。",
+    "section.gallery.title": "Gallery",
+    "section.info.title": "Wedding Details",
+    "info.when.label": "When",
+    "info.when.month": "十月 OCTOBER",
+    "info.when.wk": "星期日 SUNDAY",
+    "info.when.hrs": "时 HRS",
+    "info.when.min": "分 MIN",
+    "info.when.note": "Ceremony {time} · 敬备晚宴 恭候光临",
+    "info.where.label": "Where",
+    "info.where.cta": "去 导 航",
+    "countdown.en": "Counting down to forever",
+    "countdown.ribbon": "婚礼倒计时 · COUNTDOWN",
+    "countdown.days": "天 · DAYS",
+    "countdown.hrs": "时 HRS",
+    "countdown.min": "分 MIN",
+    "countdown.sec": "秒 SEC",
+    "section.rsvp.title": "R.S.V.P",
+    "section.rsvp.sub": "期待您的出席",
+    "rsvp.name": "您的姓名 NAME",
+    "rsvp.name.ph": "请输入姓名",
+    "rsvp.count": "出席人数 GUESTS",
+    "rsvp.count1": "1 人", "rsvp.count2": "2 人", "rsvp.count3": "3 人", "rsvp.count4": "4 人及以上",
+    "rsvp.attend": "能否出席 ATTENDING",
+    "rsvp.attendYes": "怀着喜悦，一定出席",
+    "rsvp.attendNo": "遗憾无法出席，遥祝新婚快乐",
+    "rsvp.msg": "祝福留言 WISHES",
+    "rsvp.msgPh": "写下您对新人的祝福…",
+    "rsvp.submit": "送 出 祝 福",
+    "rsvp.sending": "提 交 中 …",
+    "rsvp.prefill": "📩 收到专属邀请，已为您预填姓名「{name}」",
+    "rsvp.thanks": "感谢您的回复 ❤",
+    "rsvp.thanksBody": "亲爱的 {name}，我们已收到您的祝福，期待与您共赴这场约会。",
+    "footer.note": "我们湖畔见",
+    "music.play": "播放背景音乐",
+    "music.pause": "暂停音乐",
+    "guide.title": "参会指南",
+    "guide.traffic": "交通",
+    "guide.hotel": "住宿",
+    "guide.dress": "着装",
+    "guide.gift": "礼物",
+    "viewer.label": "相册查看",
+    "viewer.close": "关闭",
+    "viewer.prev": "上一张",
+    "viewer.next": "下一张",
+    "gallery.photoAlt": "婚纱照",
+    "story.vtag1": "初遇 · 己亥春",
+    "story.vtag2": "相恋 · 四季长",
+    "story.vtag3": "承诺 · 丙午春",
+    "rsvp.errFast": "操作太快，请稍候 5 秒再试",
+    "rsvp.errName": "请填写您的姓名",
+    "rsvp.errNameLong": "姓名过长（限 40 字符）",
+    "rsvp.errMsgLong": "留言过长（限 500 字符）",
+    "rsvp.errGate": "邀请码已失效，请刷新页面重新验证后再提交",
+    "rsvp.errRate": "提交过于频繁，请稍等一分钟后再试",
+    "rsvp.errSubmit": "提交失败（服务器 {code}），请稍后重试",
+    "rsvp.errNet": "网络异常，提交未成功。请检查网络后再次点击「送出祝福」",
+  },
+  en: {
+    "hero.eyebrow": "Together with our families",
+    "hero.cn": "We are getting married",
+    "hero.date": "OCTOBER 18, 2026",
+    "hero.scroll": "SCROLL",
+    "section.invite.title": "The Invitation",
+    "section.invite.body1": "Dear family and friends,",
+    "section.invite.body2": "As the cherry blossoms whisper their first hello, we have decided to take each other's hand and step into a new chapter. We will be married on {date} at {venue}.",
+    "section.invite.body3": "We warmly invite you to witness this promise of love.",
+    "section.invite.sign": "With love,",
+    "section.story.title": "Our Story",
+    "story.ch1.t": "First Encounter · A Spring Rain",
+    "story.ch1.p": "In April 2019, we sheltered from the rain in the same bookshop. He handed me his umbrella, then walked through the rest of the rain without one.",
+    "story.ch2.t": "Love · Four Seasons Together",
+    "story.ch2.p": "From our first milk tea to our thousandth dinner; from sunrise by the sea to stars upon the mountain. Seven years and we've made each other a habit.",
+    "story.ch3.t": "Promise · For the Rest of Our Lives",
+    "story.ch3.p": "In the spring of 2026, he knelt at the door of that very bookshop. This time, I take his hand and walk with him through all our years ahead.",
+    "story.ch1.q": "The rain fell — and we happened to share one roof.",
+    "story.ch2.q": "Seven years, and we became each other's habit.",
+    "story.ch3.q": "For the rest of our lives — please take care of me.",
+    "section.gallery.title": "Gallery",
+    "section.info.title": "Wedding Details",
+    "info.when.label": "When",
+    "info.when.month": "OCTOBER",
+    "info.when.wk": "2026 · SUNDAY",
+    "info.when.hrs": "HRS",
+    "info.when.min": "MIN",
+    "info.when.note": "Ceremony {time} · Reception to follow",
+    "info.where.label": "Where",
+    "info.where.cta": "GET DIRECTIONS",
+    "countdown.en": "Counting down to forever",
+    "countdown.ribbon": "WEDDING · COUNTDOWN",
+    "countdown.days": "DAYS",
+    "countdown.hrs": "HRS",
+    "countdown.min": "MIN",
+    "countdown.sec": "SEC",
+    "section.rsvp.title": "R.S.V.P",
+    "section.rsvp.sub": "Hope to see you there",
+    "rsvp.name": "Your Name",
+    "rsvp.name.ph": "Please enter your name",
+    "rsvp.count": "Number of Guests",
+    "rsvp.count1": "1 person", "rsvp.count2": "2 people", "rsvp.count3": "3 people", "rsvp.count4": "4 or more",
+    "rsvp.attend": "Can you attend?",
+    "rsvp.attendYes": "Joyfully, yes — I'll be there",
+    "rsvp.attendNo": "Sorry, I can't make it",
+    "rsvp.msg": "Wishes",
+    "rsvp.msgPh": "Leave a wish for the couple…",
+    "rsvp.submit": "SEND WISH",
+    "rsvp.sending": "SENDING…",
+    "rsvp.prefill": "📩 Personal invite detected — your name has been prefilled: {name}",
+    "rsvp.thanks": "Thank you for your reply ❤",
+    "rsvp.thanksBody": "Dear {name}, we've received your wish and look forward to seeing you.",
+    "footer.note": "See you by the lake",
+    "music.play": "Play background music",
+    "music.pause": "Pause music",
+    "guide.title": "Guest Guide",
+    "guide.traffic": "Getting There",
+    "guide.hotel": "Where to Stay",
+    "guide.dress": "Dress Code",
+    "guide.gift": "Gifts",
+    "viewer.label": "Photo album",
+    "viewer.close": "Close",
+    "viewer.prev": "Previous photo",
+    "viewer.next": "Next photo",
+    "gallery.photoAlt": "wedding photo",
+    "story.vtag1": "First Meeting · Spring 2019",
+    "story.vtag2": "Falling in Love · Four Seasons",
+    "story.vtag3": "The Promise · Spring 2026",
+    "rsvp.errFast": "Too fast — please wait 5 seconds and try again.",
+    "rsvp.errName": "Please enter your name.",
+    "rsvp.errNameLong": "Name is too long (max 40 characters).",
+    "rsvp.errMsgLong": "Message is too long (max 500 characters).",
+    "rsvp.errGate": "Your invitation code has expired. Please refresh and verify again.",
+    "rsvp.errRate": "Too many submissions — please try again in a minute.",
+    "rsvp.errSubmit": "Submission failed (server {code}). Please try again.",
+    "rsvp.errNet": "Network error — your wish was not sent. Please check your connection and try again.",
+  }
+};
+
+/* 当前语言：URL > 配置 > 默认 zh */
+function pickLang(){
+  try {
+    const q = new URLSearchParams(location.search).get("lang");
+    if(q === "en" || q === "zh") return q;
+  } catch(e){}
+  return (CFG.lang === "en") ? "en" : "zh";
+}
+const LANG = pickLang();
+function T(key, vars){
+  var s = (I18N[LANG] && I18N[LANG][key]) || (I18N.zh && I18N.zh[key]) || key;
+  if(vars) Object.keys(vars).forEach(k => s = s.replace(new RegExp("\\{"+k+"\\}","g"), vars[k]));
+  return s;
+}
+
+/* 「我们的故事」三章：num 壹贰叁 / en 章节英文名 / vtag 图上竖排书签；
+   标题/正文/引语走 I18N（story.chN.t / .p / .q），配图走 CFG.storyImages */
+const STORY = [
+  { num: "壹", en: "Chapter One",   vtag: "初遇 · 己亥春" },
+  { num: "贰", en: "Chapter Two",   vtag: "相恋 · 四季长" },
+  { num: "叁", en: "Chapter Three", vtag: "承诺 · 丙午春" }
+];
+
+/* ---------- 婚期 / 场地的展示派生 ----------
+   这些值原本全部写死（OCTOBER 18, 2026 / 山语湖 / 云栖市樱花路 88 号），
+   后台改婚期和场地后首页与信息卡仍显示示例值。 */
+const MON_EN = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+const MON_ZH = ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+const WK_EN = ["SUNDAY","MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY"];
+const WK_ZH = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+function dateParts(){
+  const d = new Date(CFG.dateISO);
+  if(isNaN(d.getTime())) return null;
+  return { y:d.getFullYear(), m:d.getMonth(), day:d.getDate(), wk:d.getDay(), hh:d.getHours(), mm:d.getMinutes() };
+}
+function venueParts(){
+  const raw = String(CFG.venue || "").trim();
+  if(CFG.venueName || CFG.venueSub || CFG.venueAddr){
+    return { name: CFG.venueName || raw, sub: CFG.venueSub || "", addr: CFG.venueAddr || "" };
+  }
+  /* "山语湖 · 湖畔草坪（云栖市栖霞区樱花路 88 号）" → 名称 / 地址 */
+  const m = raw.match(/^(.*?)[（(]([^）)]*)[）)]\s*$/);
+  if(m) return { name:m[1].trim(), sub:"", addr:m[2].trim() };
+  return { name: raw, sub: "", addr: "" };
+}
+
+function App(){
+  useBurstEasterEgg();
+  useVisitTracking();
+  React.useEffect(() => {
+    const h = location.hash;
+    if(h && h.length > 1){
+      const el = document.querySelector(h);
+      if(el) setTimeout(() => el.scrollIntoView({ block: "start" }), 250);
+    }
+  }, []);
+  React.useEffect(() => {
+    const hero = document.querySelector(".hero-inner");
+    const onScroll = () => {
+      const y = Math.min(1, scrollY/Math.max(1, innerHeight));
+      hero && hero.style.setProperty("--scroll-parallax", y);
+    };
+    addEventListener("scroll", onScroll, {passive:true});
+    return () => removeEventListener("scroll", onScroll);
+  }, []);
+
+  React.useEffect(() => {
+    /* 同步 <html lang>（搜索引擎+屏幕阅读器友好）*/
+    document.documentElement.lang = LANG === "en" ? "en" : "zh-CN";
+  }, []);
+  const dp = dateParts();
+  const vp = venueParts();
+  return html`
+    <${LangSwitcher} />
+    <${BgmButton} />
+
+    <section id="hero">
+      <${Hero3D} />
+      <div class="hero-inner">
+        <span class="en">${T("hero.eyebrow")}</span>
+        <h1 class="hero-names">${CFG.couple.a}<span class="amp">${"&"}</span>${CFG.couple.b}</h1>
+        <p class="hero-date">${dp ? (MON_EN[dp.m] + " " + dp.day + ", " + dp.y) : ""}</p>
+        <p class="hero-cn">${T("hero.cn")}</p>
+      </div>
+      <div class="scroll-hint">${T("hero.scroll")}</div>
+      <div class="webgl-tip">WEBGL · THREE.JS · GLSL</div>
+    </section>
+
+    <section id="invite" class="block">
+      <div class="wrap">
+        <${Reveal} className="invite-card">
+          <img class="invite-photo" src=${CFG.photo} alt=${CFG.couple.a + " & " + CFG.couple.b + " " + T("gallery.photoAlt")} onLoad=${markLoaded} />
+          <span class="en">${T("section.invite.title")}</span>
+          <div class="divider"></div>
+          <p>${T("section.invite.body1")}</p>
+          <p>${T("section.invite.body2", {
+            date: dp ? (dp.y + " 年 " + (dp.m + 1) + " 月 " + dp.day + " 日") : "",
+            venue: vp.name
+          })}</p>
+          <p>${T("section.invite.body3")}</p>
+          <p style=${{ letterSpacing: ".3em", color: "var(--rose-deep)" }}>${CFG.couple.a} ${"&"} ${CFG.couple.b} ${T("section.invite.sign")}</p>
+        <//>
+      </div>
+    </section>
+
+    <section id="story-block" class="block">
+      <div class="wrap">
+        <${Reveal} as="div" className="block-head">
+          <span class="en">${T("section.story.title")}</span>
+          <h2>我们的故事</h2>
+          <div class="divider"></div>
+        <//>
+        <${StoryVideo} wide />
+        ${STORY.map((c, i) => {
+          const img = (CFG.storyImages && CFG.storyImages[i]) || {};
+          const p = T("story.ch" + (i+1) + ".p");
+          /* 首字下沉仅用于中文字/字母开头（数字开头的段落如「2019 年…」不做下沉） */
+          const dc = /^[\u4e00-\u9fffA-Za-z]/.test(p) ? html`<span class="dropcap">${p.slice(0,1)}</span>` : null;
+          const body = /^[\u4e00-\u9fffA-Za-z]/.test(p) ? p.slice(1) : p;
+          return html`<${Reveal} key=${c.en} className=${"story-row" + (i % 2 ? " flip" : "")}>
+            <div class="story-fig">
+              <span class="story-num" aria-hidden="true">0${i+1}</span>
+              <div class="fig-frame">
+                <img src=${img.src || CFG.photo} alt=${T("story.ch" + (i+1) + ".t")}
+                     style=${{ objectPosition: img.pos || "50% 50%" }} loading="lazy" decoding="async" onLoad=${markLoaded} />
+                <span class="story-vtag" aria-hidden="true">${[T("story.vtag1"), T("story.vtag2"), T("story.vtag3")][i]}</span>
+              </div>
+              <figcaption>${img.cap || c.en}</figcaption>
+            </div>
+            <div class="story-txt">
+              <span class="zh-num" aria-hidden="true">${c.num}</span><span class="en">${c.en}</span>
+              <h3>${T("story.ch" + (i+1) + ".t")}</h3>
+              <p>${dc}${body}</p>
+              <p class="story-quote">${T("story.ch" + (i+1) + ".q")}</p>
+            </div>
+          <//>`;
+        })}
+      </div>
+    </section>
+
+    <section id="gallery" class="block">
+      <div class="wrap">
+        <${Reveal} as="div" className="block-head">
+          <span class="en">${T("section.gallery.title")}</span>
+          <h2>时光相册</h2>
+          <div class="divider"></div>
+        <//>
+        <${Gallery} />
+      </div>
+    </section>
+
+    <section id="info" class="block">
+      <div class="wrap">
+        <${Reveal} as="div" className="block-head">
+          <span class="en">${T("section.info.title")}</span>
+          <h2>婚礼信息</h2>
+          <div class="divider"></div>
+        <//>
+        <div class="info-grid">
+          <${Reveal} className="info-card">
+            <${FrameCorner} pos="tl" /><${FrameCorner} pos="tr" /><${FrameCorner} pos="bl" /><${FrameCorner} pos="br" />
+            <span class="en">${T("info.when.label")}</span>
+            <div class="cal-page">
+              <div class="cal-top">${dp ? (MON_ZH[dp.m] + " " + MON_EN[dp.m]) : ""}</div>
+              <div class="cal-day">${dp ? dp.day : ""}</div>
+              <div class="cal-wk">${dp ? (dp.y + " · " + WK_ZH[dp.wk] + " " + WK_EN[dp.wk]) : ""}</div>
+            </div>
+            <div class="cal-rule"></div>
+            <div class="cal-time">
+              <div><div class="t-num">${dp ? String(dp.hh).padStart(2,"0") : ""}</div><div class="t-lab">${T("info.when.hrs")}</div></div>
+              <div><div class="t-num">${dp ? String(dp.mm).padStart(2,"0") : ""}</div><div class="t-lab">${T("info.when.min")}</div></div>
+            </div>
+            <p class="cal-note">${T("info.when.note", { time: dp ? (String(dp.hh).padStart(2,"0") + ":" + String(dp.mm).padStart(2,"0")) : "" })}</p>
+          <//>
+          <${Reveal} className="info-card">
+            <${FrameCorner} pos="tl" /><${FrameCorner} pos="tr" /><${FrameCorner} pos="bl" /><${FrameCorner} pos="br" />
+            <span class="en">${T("info.where.label")}</span>
+            <div class="venue-name">${vp.name}</div>
+            ${vp.sub ? html`<div class="venue-sub">${vp.sub}</div>` : null}
+            ${vp.addr ? html`<p class="venue-addr">${vp.addr}</p>` : null}
+            <div class="venue-divider"></div>
+            ${(CFG.amap && Number(CFG.amap.lng) && Number(CFG.amap.lat))
+              ? html`<button type="button" class="btn-nav" onClick=${goAmap}>${T("info.where.cta")}</button>`
+              : null}
+          <//>
+        </div>
+        <${Reveal} className="cd-anchor" id="countdown"><${Countdown} /><//>
+      </div>
+    </section>
+
+    ${(CFG.guide && CFG.guide.on === "on") ? (() => {
+      const GG = CFG.guide;
+      const pick = (k) => LANG === "en" ? (GG[k + "En"] || GG[k]) : GG[k];
+      const galleryOf = (s) => String(s || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      const items = [
+        { t: T("guide.traffic"), v: pick("traffic"), img: GG.trafficImg, video: GG.trafficVideo, gallery: galleryOf(GG.trafficGallery) },
+        { t: T("guide.hotel"), v: pick("hotel"), img: GG.hotelImg, video: GG.hotelVideo, gallery: galleryOf(GG.hotelGallery) },
+        { t: T("guide.dress"), v: pick("dress"), img: GG.dressImg },
+        { t: T("guide.gift"), v: pick("gift"), img: GG.giftImg }
+      ].filter(x => x.v && String(x.v).trim());
+      if (!items.length) return null;
+      const guideTitle = LANG === "en"
+        ? (GG.titleEn || GG.title || T("guide.title"))
+        : (GG.title || T("guide.title"));
+      return html`<section id="guide" class="block">
+        <div class="wrap">
+          <${Reveal} as="div" className="block-head">
+            ${LANG === "en" ? null : html`<span class="en">GUEST GUIDE</span>`}
+            <h2>${guideTitle}</h2>
+            <div class="divider"></div>
+          <//>
+          <div class="guide-grid">
+            ${items.map((x, i) => html`<${Reveal} className="guide-card">
+              <${GuideMedia} item=${x} />
+              <div class="g-num">0${i + 1}</div>
+              <h3>${x.t}</h3>
+              <p>${x.v}</p>
+            <//>`)}
+          </div>
+        </div>
+      </section>`;
+    })() : null}
+
+    <section id="rsvp" class="block">
+      <div class="wrap">
+        <${Reveal} as="div" className="block-head">
+          <span class="en">${T("section.rsvp.title")}</span>
+          <h2>${T("section.rsvp.sub")}</h2>
+          <div class="divider"></div>
+        <//>
+        <${Reveal}><${Rsvp} /><//>
+      </div>
+    </section>
+
+    <footer>
+      <h2 class="hero-names">${CFG.couple.a}<span class="amp">${"&"}</span>${CFG.couple.b}</h2>
+      <p>${T("footer.note")}</p>
+      <p style=${{ fontSize: ".66rem", opacity: 0.5, letterSpacing: ".04em", lineHeight: 1.9,
+                   marginTop: "16px", maxWidth: "22em", marginLeft: "auto", marginRight: "auto" }}>
+        本页仅收集您提交的姓名、人数、出席意向与留言，用于婚礼筹备与席位安排；
+        访问记录仅保留去标识化网络地址，约 90 天后定期清理。
+      </p>
+    </footer>
+  `;
+}
+
+createRoot(document.getElementById("root")).render(html`<${App} />`);
+</script>
+</body>
+</html>
