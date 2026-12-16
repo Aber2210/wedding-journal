@@ -178,6 +178,25 @@ async function render(cfg) {
   await chk("古风开：不注入遮层隐藏 CSS", () => {
     assert(gf.html.indexOf("wb-inv-clean") < 0, "不应注入 wb-inv-clean");
   });
+  const gfNoGal = await render({
+    style: { albumGufeng: "on" },
+    gufeng: { main: "梦里挑灯看剑", sub: "梦回吹角连营", seal: "龙凤双印" },
+  });
+  await chk("古风开（无 gallery 配置）：预奏脚本 overrideAll=true（覆盖 refer 默认示例题字）", () => {
+    assert(gfNoGal.html.indexOf('"overrideAll":true') > 0, "overrideAll 未置 true");
+    assert(gfNoGal.html.indexOf("P.overrideAll") > 0, "预奏脚本未使用 overrideAll");
+  });
+  await chk("古风开（有 gallery 且自填）：overrideAll=false", () => {
+    assert(gf.html.indexOf('"overrideAll":false') > 0, "有逐图自填时 overrideAll 应为 false");
+  });
+  const gfPer = await render({
+    style: { albumGufeng: "on" },
+    gufeng: { main: "主", sub: "副", seal: "印" },
+    gallery: [{ src: "a.jpg", vtext: ["自填", "甲"], seal: "自印" }],
+  });
+  await chk("古风开（逐图已自填）：overrideAll=false，不覆盖用户逐图题字", () => {
+    assert(gfPer.html.indexOf('"overrideAll":false') > 0, "overrideAll 应为 false");
+  });
   const yin = await render({
     style: { albumGufeng: "on" },
     gufeng: { main: "主", seal: "囍", sealStyle: "yin" },

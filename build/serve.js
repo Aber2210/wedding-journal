@@ -147,12 +147,13 @@ var stored=readCfg()||{};
 var st={};Object.assign(st,merged.style||{},stored.style||{});
 var cfg={gallery:merged.gallery||stored.gallery||[],style:st};
 var gf=(st.albumGufeng==="on"&&stored.gufeng)?stored.gufeng:null;
+var hasCustomGallery=(stored.gallery||[]).some(function(x){return !!(x&&((Array.isArray(x.vtext)&&x.vtext.filter(Boolean).length)||(x.seal&&String(x.seal).trim())));});
 function addStyle(id,css){var s=document.createElement("style");s.id=id;s.textContent=css;document.head.appendChild(s);}
 if(!gf&&st.albumText!=="on"){
 addStyle("wb-off-clean",".gallery3d .ph>span{display:none!important}");
 (cfg.gallery||[]).forEach(function(x){x.vtext=[];x.seal="";});return;}
 if(gf){
-(cfg.gallery||[]).forEach(function(x){var vt=(x.vtext||[]).filter(Boolean);if(!vt.length){x.vtext=[gf.main||"",gf.sub||""];}if(!x.seal){x.seal=gf.seal||"";}});
+(cfg.gallery||[]).forEach(function(x){var vt=(x.vtext||[]).filter(Boolean);if(!hasCustomGallery||!vt.length){x.vtext=[gf.main||"",gf.sub||""];}if(!hasCustomGallery||!x.seal){x.seal=gf.seal||"";}});
 var SEAL_FF="'GufengSeal','GufengZhuan','Jingfeng_ZSKSS','JFZSKSealScript','\u5d07\u7fb2\u7bc6\u9ad4','\u971e\u9d6c\u7bc6\u66f8','FZXiaoZhuanTi','\u6c49\u4eea\u7bc6\u4e66\u7e41','STKaiti','KaiTi',serif";
 /* 诗句字体栈：GufengZhuan 必须在最前（简体码位齐全）。
    旧实现用 SEAL_FF（GufengSeal 在前，只收繁体）→ 简体字缺字回退成楷体。与 _invite.js 保持一致 */

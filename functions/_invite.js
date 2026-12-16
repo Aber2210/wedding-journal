@@ -519,18 +519,26 @@ export async function renderInvite(context, assetPath) {
     } catch (e) { /* 读失败沿用原配置，不能因为相册把整页拖挂 */ }
   }
 
+  /* 是否「用户自己逐图填过题字/印章」：决定古风全局句是只补空位还是覆盖全部。
+     refer 默认 gallery 自带示例题字（"林间初逢光照处/囍" 等），不能被当成用户配置；
+     否则只开「古风竖排题字」不配相册时，页面上仍是 refer 示例诗句而非古风全局句。 */
+  const galleryCustom = (cfg.gallery || []).some(function (x) {
+    return !!(x && ((Array.isArray(x.vtext) && x.vtext.filter(Boolean).length) ||
+      (x.seal && String(x.seal).trim())));
+  });
   const preludeData = {
     albumGufeng: (cfg.style && cfg.style.albumGufeng) || 'off',
     albumText: (cfg.style && cfg.style.albumText) || 'off',
     gufeng: gf || null,
+    overrideAll: !galleryCustom,
   };
   const prelude = '<script id="wb-inv-prelude">(function(){var A=Object.assign,done=false;' +
     'Object.assign=function(){var o=A.apply(this,arguments);' +
     'if(!done&&o&&o.gallery&&o.couple){done=true;Object.assign=A;try{' +
     'var P=' + JSON.stringify(preludeData).replace(/<\//g, '<\\/') + ';var g=o.gallery||[];var i;' +
     'if(P.albumGufeng==="on"&&P.gufeng){for(i=0;i<g.length;i++){' +
-    'var vt=(g[i].vtext||[]).filter(Boolean);if(!vt.length){g[i].vtext=[P.gufeng.main||"",P.gufeng.sub||""];}' +
-    'if(!g[i].seal){g[i].seal=P.gufeng.seal||"";}}}' +
+    'var vt=(g[i].vtext||[]).filter(Boolean);if(P.overrideAll||!vt.length){g[i].vtext=[P.gufeng.main||"",P.gufeng.sub||""];}' +
+    'if(P.overrideAll||!g[i].seal){g[i].seal=P.gufeng.seal||"";}}}' +
     'else if(P.albumText!=="on"){for(i=0;i<g.length;i++){g[i].vtext=[];g[i].seal="";}}}catch(e){}}' +
     'return o;};})();</scr' + 'ipt>';
 
