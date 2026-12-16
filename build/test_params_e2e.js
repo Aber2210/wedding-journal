@@ -73,7 +73,8 @@ async function api(p, opt, token) {
   rec("A2", "API 保存请柬配置", put.status === 200 && put.body.ok === true, JSON.stringify(put.body));
   const get = await api("/api/invite/config");
   const gotCfg = Object.assign({}, get.body.config);
-  delete gotCfg.rev;   /* 服务端并发版本号，不属于用户配置内容 */
+  delete gotCfg.rev;            /* 服务端并发版本号，不属于用户配置内容 */
+  delete gotCfg.hasAccessCode;  /* 匿名读取时服务端附加的门禁存在标记 */
   rec("A3", "API 回读配置一致", JSON.stringify(gotCfg) === JSON.stringify(TEST_CFG), "");
 
   /* ---------- 2. 浏览器逐项断言 ---------- */
@@ -103,24 +104,23 @@ async function api(p, opt, token) {
     /* 基本信息 */
     o.dateISO = CFG.dateISO;
     o.venueInDom = document.body.textContent.indexOf("测试地点·临时工棚") >= 0;
-    o.amapNameInDom = document.body.textContent.indexOf("测试导航点") >= 0;
-    o.navHref = (document.querySelector("a[href*='120.5']") || {}).href || null;
+    /* 导航按钮由 CFG.amap 的经纬度渲染（按钮点击时拼高德链接），名称不一定直接进 DOM 文本 */
+    o.amapCfgOk = !!(CFG.amap && Number(CFG.amap.lng) === 120.5 && Number(CFG.amap.lat) === 30.5 && CFG.amap.name === "测试导航点");
+    o.navBtn = !!document.querySelector(".btn-nav");
     /* 主照片 */
     const invitePhoto = document.querySelector(".invite-photo");
     o.photoSrc = invitePhoto && invitePhoto.getAttribute("src");
     /* 文案覆盖 */
     o.heroCn = document.body.textContent.indexOf("测试主标题") >= 0;
-    o.galleryTitle = (function () { const h = Array.from(document.querySelectorAll("h2")); return !!h.find((x) => x.textContent.indexOf("测试相册标题") >= 0); })();
-    /* 相册 */
-    const vmain = document.querySelector(".gallery3d .ph .vtext .vmain");
-    o.vmain = vmain && vmain.textContent;
-    const vsub = document.querySelector(".gallery3d .ph .vcol-sub");
-    o.vsub = vsub && vsub.textContent;
-    const seal = document.querySelector(".gallery3d .ph .vtext .seal");
-    o.seal = seal && seal.textContent;
+    o.galleryTitle = Array.from(document.querySelectorAll(".block-head .en")).some((x) => x.textContent.indexOf("测试相册标题") >= 0);
+    /* 相册：Swiper 循环会调整 DOM 顺序，按「主句-次句-印章」配对校验，不依赖索引 */
+    o.vtextPairs = Array.from(document.querySelectorAll(".gallery3d .ph .vtext")).map(function (v) {
+      const m = v.querySelector(".vmain"), s2 = v.querySelector(".vcol-sub"), k = v.querySelector(".seal");
+      return { main: m && m.textContent, sub: s2 && s2.textContent, seal: k && k.textContent };
+    });
     o.slideCount = document.querySelectorAll(".gallery3d .swiper-slide").length;
     /* 字体与排版 */
-    o.htmlFontSize = document.documentElement.getAttribute("style") || "";
+    o.rootFontSize = getComputedStyle(document.documentElement).fontSize;
     const sty = document.getElementById("wb-inv-style");
     o.styleCSS = sty ? sty.textContent : "";
     o.bodyFont = getComputedStyle(document.body).fontFamily;
@@ -131,6 +131,9 @@ async function api(p, opt, token) {
     o.bgmCfg = CFG.bgmUrl;
     const vid = document.querySelector("video");
     o.videoSrc = vid ? (vid.currentSrc || vid.src || (vid.querySelector("source") || {}).src || "") : "";
+    /* 故事视频的占位海报是 .story-photo 的 CSS background-image（不是 video[poster]） */
+    const sp = document.querySelector(".story-photo");
+    o.storyPhotoBg = sp ? (sp.style.backgroundImage || "") : "";
     o.videoPoster = vid ? (vid.getAttribute("poster") || "") : "";
     /* 故事配图 */
     o.storyCap = document.body.textContent.indexOf("测试图注甲") >= 0;
@@ -150,8 +153,8 @@ async function api(p, opt, token) {
   /* 基本信息 */
   rec("C1", "dateISO 覆盖（倒计时目标）", C.dateISO === "2027-01-01T10:00:00+08:00", String(C.dateISO));
   rec("C2", "婚礼地点覆盖", !!C.venueInDom, "");
-  rec("C3", "地图名称覆盖", !!C.amapNameInDom, "");
-  rec("C4", "地图经度进导航链接", !!C.navHref, String(C.navHref));
+  rec("C3", "地图经纬度/名称写入运行时配置", !!C.amapCfgOk, JSON.stringify(C.cfg.amap));
+  rec("C4", "导航按钮按坐标渲染", !!C.navBtn, "");
   rec("C5", "主照片 photo 覆盖", C.photoSrc && C.photoSrc.indexOf("wed-kiss-petals") >= 0, String(C.photoSrc));
 
   /* 文案覆盖 */
@@ -159,15 +162,16 @@ async function api(p, opt, token) {
   rec("D2", "i18n 覆盖 section.gallery.title", !!C.galleryTitle, "");
 
   /* 相册与故事配图 */
-  rec("E1", "相册第 1 张景句（右列）", C.vmain === "第一张景句测试", String(C.vmain));
-  rec("E2", "相册第 1 张纪年（左列）", C.vsub === "甲辰春", String(C.vsub));
-  rec("E3", "相册第 1 张印章", C.seal && C.seal.indexOf("印一") >= 0, String(C.seal));
+  const firstPair = (C.vtextPairs || []).find((p) => p.main === "第一张景句测试") || {};
+  rec("E1", "相册第 1 张景句（右列）", firstPair.main === "第一张景句测试", JSON.stringify(C.vtextPairs && C.vtextPairs.map((p) => p.main)));
+  rec("E2", "相册第 1 张纪年（左列）", firstPair.sub === "甲辰春", String(firstPair.sub));
+  rec("E3", "相册第 1 张印章", !!firstPair.seal && firstPair.seal.indexOf("印一") >= 0, String(firstPair.seal));
   rec("E4", "相册 6 张全部注入", C.slideCount >= 6, String(C.slideCount));
   rec("E5", "故事配图图注覆盖", !!C.storyCap, "");
 
   /* 字体与排版 */
   rec("F1", "字体预设 kai（楷体栈）", C.bodyFont.indexOf("KaiTi") >= 0, String(C.bodyFont).slice(0, 80));
-  rec("F2", "字号 scale=1.2 -> html 19.2px", C.htmlFontSize.indexOf("19.2") >= 0, C.htmlFontSize);
+  rec("F2", "字号 scale=1.2 -> html 19.2px", String(C.rootFontSize).indexOf("19.2") === 0 && /19\.2/.test(C.styleCSS), String(C.rootFontSize) + " / " + C.styleCSS.slice(0, 80));
   rec("F3", "主标题 titleScale=1.5", C.styleCSS.indexOf("*1.5") >= 0, "");
 
   /* 配色 */
@@ -177,11 +181,10 @@ async function api(p, opt, token) {
   /* 音乐视频 */
   rec("H1", "bgmUrl 覆盖注入（story.mp4）", C.bgmCfg === "assets/story.mp4", String(C.bgmCfg));
   rec("H2", "故事视频源注入", C.videoSrc && C.videoSrc.indexOf("story.mp4") >= 0, String(C.videoSrc).slice(0, 90));
-  rec("H3", "视频占位图注入", C.videoPoster.indexOf("wed-pink-bouquet") >= 0, String(C.videoPoster));
+  rec("H3", "视频占位图注入（.story-photo 背景）", String(C.storyPhotoBg).indexOf("wed-pink-bouquet") >= 0, String(C.storyPhotoBg));
 
   /* ---------- 3. 截图 ---------- */
   await page.screenshot({ path: path.join(OUT, "params-1-主视觉.png") });
-  const gal = document;
   await page.evaluate(() => { const g = document.querySelector(".gallery3d"); if (g) g.scrollIntoView({ block: "center" }); });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(OUT, "params-2-时光相册.png") });
