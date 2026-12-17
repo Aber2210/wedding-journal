@@ -4,13 +4,13 @@
    运行（需要 jsdom）：
      NODE_PATH=<node workspace>/node_modules node build/test_collapse.js
    脚本从 public/index.html 里直接切出真实源码来跑，不复制一份，避免测试与实现漂移。 */
-const fs = require("fs");
 const { JSDOM } = require("jsdom");
+const { sliceBetween, readHtml } = require("./lib/src-slice");
 
-const src = fs.readFileSync(require("path").join(__dirname, "..", "public", "index.html"), "utf-8");
-function grab(a, b) { const i = src.indexOf(a); const j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error("截取失败 " + a); return src.slice(i, j); }
-/* 直接切页面里的真实源码来跑，避免测的是另写一份 */
-const code = grab("function invGroupOpen", "/* 折叠头点击") + grab("function bindCollapse", "\nfunction inv");
+const src = readHtml("public/index.html");
+/* 直接切页面里的真实源码来跑，避免测的是另写一份（T-07：统一切片助手，锚点缺失报出具体标记） */
+const code = sliceBetween(src, "function invGroupOpen", "/* 折叠头点击", "invGroupOpen") +
+  sliceBetween(src, "function bindCollapse", "\nfunction inv", "bindCollapse");
 
 const dom = new JSDOM('<div id="view"></div>');
 const document = dom.window.document;

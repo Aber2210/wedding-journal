@@ -165,8 +165,57 @@ async function gateCookieState(cookie, code) {
   return '';
 }
 
+/* ---------------- 单 isolate 内存限速（S-04 单一实现） ----------------
+   三个限速器（登录失败锁定 / 公开写接口 / 请柬门禁）此前分别是三份 Map 逻辑；
+   现统一收口到这里，仅数据分区不同。均为 best-effort（单 isolate），
+   严格限速请在 Cloudflare 控制台为对应路径配置 WAF Rate Limiting 规则。 */
+function _rlBump(map, key, windowMs, maxSize) {
+  const now = Date.now();
+  let rec = map.get(key);
+  if (!rec || now - rec.t > windowMs) rec = { n: 0, t: now };
+  rec.n++; rec.t = now;
+  map.set(key, rec);
+  if (map.size > maxSize) {
+    /* 先清过期项；仍超限时按插入顺序淘汰最旧项，避免每次请求全表扫描 */
+    for (const [k, v] of map) { if (now - v.t > windowMs) map.delete(k); }
+    while (map.size > maxSize) map.delete(map.keys().next().value);
+  }
+  return rec;
+}
+const _rlMap = new Map();
+function rateLimited(request, bucket, max, windowMs) {
+  return _rlBump(_rlMap, bucket + '|' + clientIp(request), windowMs, 5000).n > max;
+}
+
+const _loginFails = new Map(); // ip -> { n, t, until }
+function loginBlocked(request) {
+  const ip = clientIp(request);
+  const rec = _loginFails.get(ip);
+  if (!rec || !rec.until) return 0;
+  if (Date.now() < rec.until) return Math.ceil((rec.until - Date.now()) / 1000);
+  _loginFails.delete(ip);
+  return 0;
+}
+function loginFail(request) {
+  const ip = clientIp(request), now = Date.now();
+  const rec = _loginFails.get(ip) || { n: 0, t: 0, until: 0 };
+  if (now - rec.t > 5 * 60 * 1000) rec.n = 0; // 5 分钟窗口外清零
+  rec.t = now; rec.n++;
+  if (rec.n >= 10) { rec.until = now + 10 * 60 * 1000; rec.n = 0; }
+  _loginFails.set(ip, rec);
+  /* 只清过期项：整表 clear 会被"刷 5000 个 IP"利用来解除所有正在生效的锁定 */
+  if (_loginFails.size > 5000) {
+    for (const [key, v] of _loginFails) {
+      if (!v.until || now > v.until) _loginFails.delete(key);
+    }
+    while (_loginFails.size > 5000) _loginFails.delete(_loginFails.keys().next().value);
+  }
+}
+function loginOk(request) { _loginFails.delete(clientIp(request)); }
+
 export {
   MAX_JSON_BODY, hex, randHex, sha256Hex, safeEqual, parseCookie, clientIp,
   json, ok, fail, SEC_HEADERS, hmacHex, readBytesLimited, readBody, readFormLimited,
   GATE_V2_TTL, GATE_V1_GRACE_UNTIL, gateTicket, gateCookieState,
+  rateLimited, loginBlocked, loginFail, loginOk,
 };

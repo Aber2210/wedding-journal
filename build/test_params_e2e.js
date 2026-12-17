@@ -99,7 +99,6 @@ async function api(p, opt, token) {
       Array.from(document.querySelectorAll("div")).find((d) => (d.getAttribute("style") || "").indexOf("wed-gold-rings") >= 0);
     o.heroBgApplied = !!Array.from(document.querySelectorAll("div,img")).find((d) => (d.getAttribute("style") || "").indexOf("wed-gold-rings") >= 0);
     o.heroBgBlur = photoLayer ? (photoLayer.getAttribute("style") || "").match(/blur\(([^)]*)\)/) : null;
-    const heroSection = document.querySelector(".hero") || document.body;
     o.canvasPresent = !!document.querySelector("canvas");
     /* 基本信息 */
     o.dateISO = CFG.dateISO;

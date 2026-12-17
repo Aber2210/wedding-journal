@@ -115,6 +115,21 @@ curl -X POST https://<你的域名>/api/auth/init \
 `Object.assign(默认值, window.__WEDDING_CONFIG__ || {})`，
 所以注入值覆盖默认值 —— **refer 的文件一行都不用改**。
 
+### refer 模板基线与升级检查（A-04）
+
+当前 `public/invite/index.html` 基线（2026-12-17 登记）：
+
+- SHA-256：`18d2f1d0b075796e7140ea56363db1ff77fdf3d10a47fad5f976ba27774b46b8`
+- 注入锚点（测试/服务端断言依赖，缺失会报错或在 `test_invite` 中失败）：
+  1. `<head>` 锚点（`injectAt` 注入配置/预奏脚本/样式，未命中抛错）；
+  2. `Object.assign(…)` 合并默认配置（预奏脚本 hook 依赖它处理 `gallery`）；
+  3. `const I18N = (function(b,o)…`（文案覆盖包装）；
+  4. 印章 `.slice(0,2)`（古风 4 字印改写为 `.slice(0,4)`，未命中写入 `cfgErr` / 本地预览 `console.warn`）；
+  5. 默认 `bgmUrl: "assets/bgm.wav"`（由 `_invite.js` 归一为 `assets/bgm.mp3`）。
+- 升级流程：替换 `public/invite/index.html`（与 `admin.html`/`assets`）后先更新本处哈希，再跑
+  `npm run lint`、`npm test`（`test_invite` 会核对锚点与「refer 未改动」断言）与 E2E；
+  若任一锚点变化，按测试报错位置修正 `functions/_invite.js` / `build/serve.js` 的注入逻辑。
+
 配置项（对应后续「请柬设置」页要暴露的字段）：
 
 `couple{a,b}` · `dateISO` · `venue` · `photo` · `heroBg{url,dim,blur}` ·
@@ -255,8 +270,12 @@ D1 或 R2 不可用时返回 503，便于外部报警。不返回任何业务数
   已初始化后再调用返回 409（防止环境里长期留着一个建号后门）；
 - **权限**：管理员只能改自己的密码；改密后该账号的其它会话立即失效；不能删除当前登录账号；
 - **登录限速**：同 IP 5 分钟内失败 10 次锁 10 分钟（`/api/auth/login`，429）。
+  实现统一在 `functions/_edge.js`（登录失败 / 公开写接口 / 请柬门禁共用同一限速器，S-04）；
   内存计数仅单 isolate 生效；要严格限速可在 Cloudflare 控制台加 WAF Rate Limiting 规则；
 - **公开写接口限速**：`/api/rsvp` 10 次/分钟/IP、`/api/visit` 60 次/分钟/IP，请求体上限 64KB；
+  `GET /api/auth/admins`（锁屏用，仅返回 id/姓名/颜色）60 次/分钟/IP，防批量枚举（S-09）；
+- **宾客上传配额**：设备配额与每日全站配额在「入库 INSERT…SELECT…WHERE」中原子校验（C-05），
+  并发请求不会超发；预检查仅用于返回更准确的 429 提示；
 - **请柬访问码**：在「请柬设置 → 分享与访问」里填写后，由**服务端**校验：
   未通过时 `/invite/` 返回门禁页（401），`?code=` 正确后 302 重定向回无参数地址
   并下发 7 天 `HttpOnly + Secure` cookie；`/api/rsvp`、`/api/visit` 同样校验该 cookie。
@@ -266,8 +285,8 @@ D1 或 R2 不可用时返回 503，便于外部报警。不返回任何业务数
   注意：`/invite/assets/*` 下的静态图片不做门禁，门禁保护的是请柬内容与回执；
 - **注入面**：字体名、字号、颜色、古风题字参数（含 `gufeng.color`）全部走白名单/数值钳制后
   才拼进 CSS；所有 SQL 走参数绑定；
-- **注入自检**：请柬页响应头 `x-wb-inject` 列出命中的锚点（`head,i18n,style,clean` 等），
-  模板结构变化导致注入失败时会返回 500 而不是静默失效；
+- **注入自检**：模板结构变化导致注入失败时会返回 500 而不是静默失效；命中的锚点清单只在
+  `INVITE_DEBUG=1` 时通过 `x-wb-inject` 响应头输出（S-10，生产默认关闭）；
 - **CORS**：**默认为同源**（不发送任何 CORS 头）。需要跨域或本地 `file://` 调试时，
   把来源写进 `ALLOWED_ORIGIN`（逗号分隔；`file://` 请显式写 `null`，或用 `*` 全放行）；
 - **安全响应头**：静态资源走 `public/_headers`；API、`/invite/*` 与 `/invite/uploads/*`
@@ -284,8 +303,13 @@ D1 或 R2 不可用时返回 503，便于外部报警。不返回任何业务数
 - 没上严格 CSP：主应用是单文件内联脚本，`unsafe-inline` 意义不大；
   若要上，需把内联脚本抽成文件 + nonce，工程量不小、收益有限；
 - 会话 token 在 sessionStorage，关浏览器即失效（这是设计而非漏洞）；
-- `ADMIN_TOKEN` 是长期共享密钥，会出现在地址栏/浏览器历史与边缘访问日志里。
-  它只能换取回执与访问记录，不能改业务数据；敏感场景请定期轮换 secret；
+- `ADMIN_TOKEN` 是长期共享密钥，只保存在服务端与打开后台时的短时票据（1 小时）里；
+  后台接口已改 `Authorization: Bearer`（兼容旧 `?token=`），仍建议定期轮换 secret；
+- 限速器为单 isolate 内存计数（S-04）：登录失败锁定 / 公开写接口 / 门禁尝试 / 管理员名单共用
+  `_edge.js` 的实现；多实例下阈值会放宽，严格限速请在 Cloudflare 控制台配 WAF Rate Limiting；
+- 过期会话与超期回收站清理（C-07）：Pages 无 Cron Trigger，改为「登录成功时清过期会话 +
+  媒体列表请求 5% 概率触发 `purgeExpiredMedia`」；量级为婚礼规模，够用；
+- 宾客上传配额（设备/每日）已用 `INSERT…SELECT…WHERE` 原子校验（C-05），但仍属 best-effort 防滥用；
 - 请柬静态图片不做访问码门禁（见上）；
 - D1 / Pages 的数据面在境外，向境内宾客收集姓名与留言存在跨境传输问题。
   若严格合规，应迁到境内（EdgeOne Pages + CloudBase）并完成 ICP 备案。
@@ -465,7 +489,7 @@ node build/serve.js
 > `ALTER TABLE media ADD COLUMN likes TEXT;`
 > `ALTER TABLE media ADD COLUMN thumb_key TEXT;`
 >
-> 完整升级脚本见 `migrations/2026-11-media-v2.sql`（含回收站 / 审核 / 拍摄时间 / 指纹等列），
+> 完整升级脚本见 `migrations/0001_media_v2.sql`（含回收站 / 审核 / 拍摄时间 / 指纹等列），
 > 老库执行一次即可；新建库直接跑 `schema.sql`。
 
 ### 首次启用（一次性）
@@ -497,21 +521,29 @@ npx wrangler d1 execute wedding-journal --file=./schema.sql
 
 ### 篆体字形（重要）
 
-访客设备上没有篆体，所以字形文件必须随请柬一起部署：
+访客设备上没有篆体，所以字形文件必须随请柬一起部署（`public/invite/assets/fonts/`）：
 
-- 字体源：本机 `JFZSKSealScript_V3.5.ttf`（京奉篆书，简体全覆盖）；
-- 部署文件：`public/invite/assets/fonts/gufeng-zhuan-min.woff2`（**仅 9KB**，
-  只含当前文案用到的字形 + 常用标点，随版本一起部署，访客零安装）；
-- **改了题字文案后必须重新切字**：
+| 文件 | 来源字体（本机 `%LOCALAPPDATA%\Microsoft\Windows\Fonts`） | 字表 | 体积 |
+|---|---|---|---|
+| `gufeng-seal-min.woff2` | `chongxi_seal.otf`（崇羲小篆，印章专用） | `build/font-charset-seal.txt`（常用印文/吉语，含简→繁码位映射） | 40 KB（<50KB 预算） |
+| `gufeng-zhuan-min.woff2` | `JFZSKSealScript_V3.5.ttf`（京奉篆书） | `build/font-charset-poem.txt`（词频前 2000 汉字 + 婚礼/示例诗句常用字 + 标点） | 609 KB |
+| `gufeng-moqu-min.woff2` | `墨趣古风体.ttf` | 同上 | 974 KB |
+| `gufeng-xingkai-min.woff2` / `gufeng-shaohua-min.woff2` | 汉仪行楷繁 / 平方韶华体 | 固定小字表 | 26 KB / 10 KB |
+
+- **体积验收（W3-3）**：开启古风默认只下 `seal + zhuan`（约 0.65MB，较旧版 4.37MB 下降约 85%）；
+  选墨趣时约 1.01MB（较旧版 5.19MB 下降约 80%）。`test_invite.js` 有体积预算断言。
+- **字表外的字**：按字体栈回落到 `STKaiti/KaiTi` 等系统楷体（仍可读，只是不是篆形）。
+  印文若用了字表外生僻字，优先从 `build/font-charset-seal.txt` 补字重切（体积预算 50KB 内）。
+- **重新切字**（需要 Python 3 + `fonttools` + `brotli`）：
 
   ```bash
-  "C:/Users/Admin/.workbuddy/binaries/python/envs/default/Scripts/python.exe" lab/tmp/subset.py --out gufeng-zhuan-min.woff2 --chars "你的新文案"
-  # 然后把 lab/gufeng-vtext/fonts/gufeng-zhuan-min.woff2 复制到 public/invite/assets/fonts/ 并重新部署
+  pip install fonttools brotli
+  python build/subset-fonts.py
+  # 可用 --fonts-dir 指定源字体目录；字表改 build/font-charset-*.txt
   ```
 
-  `--chars` 留空则切 GB2312 全集（1.1MB，改字免重切，但体积大，线上不推荐）；
-- 该字体原本**缺竖排度量表（vmtx/vhea）**，竖排时每字占 2 倍行高；
-  `lab/tmp/subset.py` 已在切字时自动补上标准竖排度量。
+- 旧版单字临时切法（`lab/tmp/subset.py`）已由 `build/subset-fonts.py` 取代；
+  切字仍保留 `vmtx/vhea` 等竖排度量表，竖排布局不受影响。
 
 ### 实验页（lab/，不参与部署）
 

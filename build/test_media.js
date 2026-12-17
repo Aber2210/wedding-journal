@@ -602,6 +602,46 @@ async function upload(db, bucket, name, opts) {
   });
   await chk("解除拉黑后可继续上传", () => assert(freeTry.status === 200, "状态 " + freeTry.status));
 
+  /* ---------- C-05：配额校验与入库单语句原子化（并发占满窗口） ---------- */
+  const guestCountNow = db._raw.prepare("SELECT COUNT(*) AS c FROM media WHERE source = 'guest'").get().c;
+  await db.prepare("UPDATE invite_config SET value = ? WHERE key = 'inviteConfig'")
+    .bind(JSON.stringify({ guestUpload: true, guestModerate: false, guestDeviceCap: 100, guestDailyCap: guestCountNow + 1 })).run();
+  let raceFilled = false;
+  const raceDb = {
+    prepare(sql) {
+      const st = db.prepare(sql);
+      if (!raceFilled && /INSERT INTO media/.test(sql) && /source = 'guest'/.test(sql)) {
+        const origRun = st.run.bind(st);
+        st.run = async function () {
+          if (!raceFilled) {
+            raceFilled = true;
+            /* 模拟并发请求在「预算检查通过之后、本单 INSERT 执行之前」把当天名额占满 */
+            db._raw.prepare(
+              "INSERT INTO media (id, r2key, name, kind, mime, size, sort, visibility, status, uploader, source, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            ).run("racefiller", "u/2612/race.jpg", "抢位", "image", "image/jpeg", 1, 0, "public", "approved", "宾客", "guest", Date.now(), Date.now());
+          }
+          return origRun();
+        };
+      }
+      return st;
+    },
+    batch: (s) => db.batch(s),
+  };
+  const bucketSizeBefore = bucket._store.size;
+  const raceTry = await call(raceDb, bucket, "/api/media/guest", {
+    method: "POST", form: true, noAuth: true,
+    body: guestForm("race.jpg", { who: "竞态", device: "dev-RACE" }),
+  });
+  await chk("配额在写入瞬间被并发占满：条件插入拒绝（429）且不残留对象/记录", () => {
+    assert(raceFilled, "未触发竞态注入");
+    assert(raceTry.status === 429, "状态 " + raceTry.status);
+    const guestNow = db._raw.prepare("SELECT COUNT(*) AS c FROM media WHERE source = 'guest'").get().c;
+    assert(guestNow === guestCountNow + 1, "多写了记录: " + guestNow + " vs " + (guestCountNow + 1));
+    assert(bucket._store.size === bucketSizeBefore, "R2 残留了新对象");
+  });
+  await db.prepare("UPDATE invite_config SET value = ? WHERE key = 'inviteConfig'")
+    .bind(JSON.stringify({ guestUpload: true, guestModerate: false, guestDeviceCap: 30, guestDailyCap: 200 })).run();
+
   /* ---------- 备份到 R2 ---------- */
   r = await call(db, bucket, "/api/backup", { method: "POST", body: {} });
   d = await json(r);
@@ -639,7 +679,7 @@ async function upload(db, bucket, name, opts) {
   await bucket.put("u/2401/orphan.jpg", Buffer.from("ooo"), { httpMetadata: { contentType: "image/jpeg" } });
   bucket._store.get("u/2401/orphan.jpg").uploaded = new Date(Date.now() - 3 * 864e5);
   await bucket.put("u/2401/fresh.jpg", Buffer.from("fff"), { httpMetadata: { contentType: "image/jpeg" } });
-  const referenced = await bucket.put("u/2401/keep.jpg", Buffer.from("kkk"), { httpMetadata: { contentType: "image/jpeg" } });
+  await bucket.put("u/2401/keep.jpg", Buffer.from("kkk"), { httpMetadata: { contentType: "image/jpeg" } });
   bucket._store.get("u/2401/keep.jpg").uploaded = new Date(Date.now() - 3 * 864e5);
   await db.prepare(
     "INSERT INTO media (id, r2key, name, kind, mime, size, sort, visibility, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)"

@@ -113,7 +113,6 @@ function assert(c, m) { if (!c) throw new Error(m); }
   const referSrc = fs.readFileSync(path.join(__dirname, "..", "public", "invite", "index.html"), "utf-8");
   const i18nSrc = /const I18N = (\{[\s\S]*?\n\};)/.exec(referSrc);
   const REFER_I18N = eval("(" + i18nSrc[1].replace(/;\s*$/, "") + ")");
-  const REF_N = Object.keys(REFER_I18N.zh).length;
 
   await chk("文案面板：每个 key 都在 refer 里且确有渲染入口", () => {
     const mine = [];

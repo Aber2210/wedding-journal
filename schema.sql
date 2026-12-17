@@ -9,7 +9,7 @@
 -- ============ 业务数据（通用表） ============
 CREATE TABLE IF NOT EXISTS records (
   id         TEXT PRIMARY KEY,      -- 行 ID（前端 _id）
-  tbl        TEXT NOT NULL,         -- 逻辑表名：settings/tasks/goods/guests/staff/flow/expense/moments/rsvp
+  tbl        TEXT NOT NULL,         -- 逻辑表名：settings/tasks/goods/guests/staff/flow/expense/moments/rsvp/gifts
   data       TEXT NOT NULL,         -- 该行全部字段的 JSON
   sort       INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL DEFAULT 0
@@ -118,3 +118,10 @@ CREATE TABLE IF NOT EXISTS visits (
   city       TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_visits_time ON visits(time);
+
+-- ============ 迁移版本记录（A-06） ============
+-- 每条 migrations/NNNN_*.sql 执行成功后写入一行（见 migrations/README.md）
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  version    TEXT PRIMARY KEY,
+  applied_at INTEGER NOT NULL DEFAULT 0
+);

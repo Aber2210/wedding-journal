@@ -1,9 +1,6 @@
 /* 本地预览用的内存版媒体 API。
    目的：改媒体功能不用每次部署到 Cloudflare 才能验证。
    只实现前端实际调用到的接口，数据只存在内存里，重启即清空。 */
-const fs = require("fs");
-const path = require("path");
-
 const state = {
   seq: 0,
   media: [],

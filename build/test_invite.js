@@ -307,6 +307,21 @@ async function render(cfg) {
     assert(c.indexOf("/invite/assets/") < 0, "独立站不应带 /invite 前缀");
   });
 
+  /* P-05 / W3-3：古风字体体积预算（印章 <50KB；首屏字体总传输较旧版下降 ≥70%） */
+  await chk("古风字体体积：印章 <50KB，开古风首屏字体总传输较旧版下降 ≥70%", () => {
+    const fdir = path.join(__dirname, "..", "public", "invite", "assets", "fonts");
+    const size = (f) => fs.statSync(path.join(fdir, f)).size;
+    const seal = size("gufeng-seal-min.woff2");
+    const zhuan = size("gufeng-zhuan-min.woff2");
+    const moqu = size("gufeng-moqu-min.woff2");
+    assert(seal < 50 * 1024, "印章字体超预算: " + seal + " bytes");
+    /* 旧版基线（2026-12-16 前）：seal 3243500 + zhuan 1129424 / moqu 1948720 */
+    const oldDefault = 3243500 + 1129424;
+    const oldMoqu = 3243500 + 1948720;
+    assert((seal + zhuan) <= oldDefault * 0.3, "默认（篆书）首屏字体降幅不足 70%: " + (seal + zhuan) + " / " + oldDefault);
+    assert((seal + moqu) <= oldMoqu * 0.3, "墨趣字体首屏降幅不足 70%: " + (seal + moqu) + " / " + oldMoqu);
+  });
+
   console.log("\n结果：通过 " + pass + " / 失败 " + fail);
   process.exit(fail ? 1 : 0);
 })();

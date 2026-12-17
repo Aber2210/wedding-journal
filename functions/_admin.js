@@ -106,9 +106,15 @@ const DEL_UI = `
       if(tds.length < 3) continue;
       var time = (tds[0].textContent||'').trim();
       var ip   = (tds[1].textContent||'').trim();
-      var rec = null;
-      for(var j=0;j<vis.length;j++){
-        if((vis[j].time||'') === time && (vis[j].ip||'') === ip){ rec = vis[j]; break; }
+      /* 与 refer 的耦合说明（M-08）：refer 把 window.state.visits 原序渲染成 tbody 行，
+         同一渲染周期内「第 i 行 ↔ state.visits[i]」一一对应，优先按行序取；
+         再用 时间+IP 复核（防止 refer 排序/过滤变化后错删），对不上才退回全局反查。
+         两行同 时间+IP 的极端重复场景无法区分，属「不改 refer」约束下的已知限制。 */
+      var rec = (vis[i] && (vis[i].time || '') === time && (vis[i].ip || '') === ip) ? vis[i] : null;
+      if (!rec) {
+        for (var j = 0; j < vis.length; j++) {
+          if ((vis[j].time || '') === time && (vis[j].ip || '') === ip) { rec = vis[j]; break; }
+        }
       }
       var td = document.createElement('td');
       td.className = 'wb-del';
@@ -182,6 +188,42 @@ const DEL_UI = `
 </script>
 `;
 
+/* 地理视图微调脚本（去竖向条形图 / 去「3D 地图」字样 / 去按日统计）：
+   线上注入（_admin.js）与本地预览（build/serve.js）共用这一份（M-06） */
+export const ADMIN_FIX = `
+<style>
+  /* 竖向条形图（访客来源柱状图）按需求移除，只保留 3D 地图与出席图 */
+  .geo-bar-wrap{display:none !important}
+</style>
+<script>
+(function(){
+  var doneGeo = false, doneAttend = false;
+  function fixGeoHead(){
+    var view = document.getElementById('view-geo');
+    if(!view) return;
+    var h3 = view.querySelector('.card-head h3');
+    if(h3 && h3.textContent.indexOf('3D') >= 0) h3.textContent = '访客地理分布';
+    doneGeo = true;
+  }
+  function fixAttend(){
+    /* 「出席意向 · 按日统计」按需求移除；「出席比率」饼图占满整行 */
+    var c = document.getElementById('chAttend');
+    if(!c) return;
+    var card = c.closest ? c.closest('.card') : null;
+    if(card) card.style.display = 'none';
+    var row = c.closest ? c.closest('.pie-row') : null;
+    if(row) row.style.gridTemplateColumns = '1fr';
+    doneAttend = true;
+  }
+  function loop(n){
+    if(!doneGeo) fixGeoHead();
+    if(!doneAttend) fixAttend();
+    if((!doneGeo || !doneAttend) && n > 0) setTimeout(function(){ loop(n-1); }, 300);
+  }
+  loop(40);
+})();
+</script>`;
+
 export async function onRequest(context) {
   /* 主站 /invite/admin.html 与独立站 /admin.html 共用本模块：按请求路径选静态资源位置 */
   const p = new URL(context.request.url).pathname.toLowerCase();
@@ -220,40 +262,9 @@ export async function renderAdmin(context, assetPath) {
     inject('/head', '<script>(function(){try{history.replaceState(null,"",location.pathname);}catch(e){}})();</script>', true);
   }
 
-  /* 2) 访问明细删除功能 + 地理视图微调（去竖向条形图 / 去「3D 地图」字样 / 去按日统计） */
-  inject('/body', DEL_UI + `
-<style>
-  /* 竖向条形图（访客来源柱状图）按需求移除，只保留 3D 地图与出席图 */
-  .geo-bar-wrap{display:none !important}
-</style>
-<script>
-(function(){
-  var doneGeo = false, doneAttend = false;
-  function fixGeoHead(){
-    var view = document.getElementById('view-geo');
-    if(!view) return;
-    var h3 = view.querySelector('.card-head h3');
-    if(h3 && h3.textContent.indexOf('3D') >= 0) h3.textContent = '访客地理分布';
-    doneGeo = true;
-  }
-  function fixAttend(){
-    /* 「出席意向 · 按日统计」按需求移除；「出席比率」饼图占满整行 */
-    var c = document.getElementById('chAttend');
-    if(!c) return;
-    var card = c.closest ? c.closest('.card') : null;
-    if(card) card.style.display = 'none';
-    var row = c.closest ? c.closest('.pie-row') : null;
-    if(row) row.style.gridTemplateColumns = '1fr';
-    doneAttend = true;
-  }
-  function loop(n){
-    if(!doneGeo) fixGeoHead();
-    if(!doneAttend) fixAttend();
-    if((!doneGeo || !doneAttend) && n > 0) setTimeout(function(){ loop(n-1); }, 300);
-  }
-  loop(40);
-})();
-</script>`, true);
+  /* 2) 访问明细删除功能 + 地理视图微调（去竖向条形图 / 去「3D 地图」字样 / 去按日统计）
+        ADMIN_FIX 定义在文件顶部，与本地预览 build/serve.js 共用同一份实现（M-06） */
+  inject('/body', DEL_UI + ADMIN_FIX, true);
 
   return new Response(html, {
     status: 200,

@@ -48,7 +48,7 @@ const htmlDir = path.join(ROOT, "public");
 function walkHtml(dir) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, ent.name);
-    if (ent.isDirectory()) { if (ent.name !== "assets" || true) walkHtml(full); }
+    if (ent.isDirectory()) { walkHtml(full); }
     else if (ent.name.endsWith(".html")) {
       const html = fs.readFileSync(full, "utf8");
       const re = /<script\b([^>]*)>([\s\S]*?)<\/script>/g;

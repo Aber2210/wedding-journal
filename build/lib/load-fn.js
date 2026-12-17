@@ -25,18 +25,43 @@ function stripModule(src) {
 function readFn(rel) {
   return stripModule(fs.readFileSync(path.join(FN_ROOT, rel), "utf-8"));
 }
+/** 递归收集 targetRel 通过相对 import 引用的本地模块（依赖在前、目标在后）。
+    拆分文件后测试无需逐个维护依赖清单：如 functions/api/[[path]].js 引入的 _api_*.js 自动带入。 */
+function collectDeps(targetRel) {
+  const out = [], seen = new Set();
+  (function dfs(rel) {
+    if (seen.has(rel)) return;
+    seen.add(rel);
+    const raw = fs.readFileSync(path.join(FN_ROOT, rel), "utf-8");
+    const re = /^import\s+[^;]*?from\s*['"](\.[^'"]+)['"]\s*;?\s*$/gm;
+    let m;
+    while ((m = re.exec(raw))) {
+      const dep = path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1]));
+      if (!dep.startsWith("..")) dfs(dep);
+    }
+    out.push(rel);
+  })(targetRel);
+  return out;
+}
 /**
  * @param {string} targetRel  目标文件相对 functions/ 的路径（如 "api/[[path]].js"）
- * @param {string[]} deps     依赖文件列表（相对 functions/，按依赖先后）
+ * @param {string[]} deps     额外显式依赖（相对 functions/；自动收集已覆盖的可留空或保留，重复会去重）
  * @param {string[]} exports  需要从 module.exports 取出的顶层名字
  * @returns {object} module.exports 形状的对象
  */
 function loadFunction(targetRel, deps, exports) {
-  const parts = (deps || []).map(readFn);
-  parts.push(readFn(targetRel));
-  const src = parts.join("\n") + "\nmodule.exports={" + (exports || []).join(",") + "};";
+  const auto = collectDeps(targetRel);
+  const target = auto.pop();
+  const list = auto.slice();
+  for (const d of (deps || [])) if (d !== target && list.indexOf(d) < 0) list.push(d);
+  list.push(target);
+  const parts = list.map(readFn);
+  /* sourceURL 让 V8 覆盖率（c8）能把 new Function 里执行的函数源码归属回 functions/ 文件（T-06） */
+  const sourceUrl = "file:///" + path.join(FN_ROOT, targetRel).replace(/\\/g, "/");
+  const src = parts.join("\n") + "\nmodule.exports={" + (exports || []).join(",") + "};" +
+    "\n//# sourceURL=" + sourceUrl;
   const mod = { exports: {} };
   new Function("module", "exports", src)(mod, mod.exports);
   return mod.exports;
 }
-module.exports = { loadFunction, readFn, stripModule };
+module.exports = { loadFunction, readFn, stripModule, collectDeps };

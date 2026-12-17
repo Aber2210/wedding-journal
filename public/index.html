@@ -7,6 +7,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>婚礼记 · 囍</title>
 <!-- 本工作台通过 WorkBuddy 资料库能力（library skill）搭建、存储和部署 -->
+<!--
+  单文件应用结构索引（M-02 最低限度约定：新增代码 / 新状态字段必须同步更新本注释）
+  分区：① 样式与主题变量  ② 页面骨架（侧栏 / 视图容器 / 弹窗）  ③ 文案字典与工具函数
+        ④ 全局状态 S 与持久化  ⑤ 视图模块（总览 / 筹备 / 流程 / 礼金 / 请柬后台 / 时光）
+        ⑥ 请柬设置与媒体库  ⑦ 启动与路由
+  全局状态 S 字段（共 19 个，均为可变对象；新增字段请在此登记用途）：
+    route       当前视图路由        ui          全局 UI 状态（弹窗/折叠/滚动等）
+    cfg         工作区配置          data        业务数据缓存（tables 映射）
+    admins      管理员列表          user        当前登录管理员
+    theme       主题（light/dark）  accent      强调色
+    md          移动端断点/布局标记 lastActive  最近操作时间（空闲登出用）
+    online      离线模式标记        syncing     同步中标记
+    booted      应用已启动          seeds       首次演示数据标记
+    pendingScroll 待恢复滚动位置    invCfg      请柬配置（含 rev）
+    invLoadState 请柬配置加载态     invLoadErr  请柬配置加载错误
+    invScrollTo 请柬设置滚动目标
+  注：按「单文件交付」约定未拆源文件（M-02 折中）；若要拆分，须先补构建期拼装脚本（build/build-app.js）。
+-->
 <style>
 /* ============ 主题变量 ============ */
 :root{

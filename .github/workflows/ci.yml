@@ -15,7 +15,14 @@ jobs:
           node-version: "22"
       - name: Install dev deps
         run: npm install --no-audit --no-fund
-      - name: Lint (syntax check)
+      - name: Lint (syntax + consistency + ESLint + i18n)
         run: npm run lint
-      - name: Run all suites
-        run: npm test
+      - name: Run all suites with coverage gate (>=60% lines in functions/)
+        run: npm run test:cov
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore

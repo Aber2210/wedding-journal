@@ -4,8 +4,8 @@
  * refer 源码里是 Object.assign(默认值, window.__WEDDING_CONFIG__ || {})，
  * 因此先注入即可覆盖默认值 —— refer 文件本身一行都不用改。
  */
-import { buildGufengCss } from './_gufeng_css.js';
-import { sha256Hex, safeEqual, parseCookie, gateTicket, gateCookieState, readBytesLimited } from './_edge.js';
+import { buildGufengCss, applyAlbumOverride } from './_gufeng_css.js';
+import { safeEqual, parseCookie, gateTicket, gateCookieState, readBytesLimited, rateLimited } from './_edge.js';
 
 /* 字体预设（对应请柬设置 →「字体与排版」） */
 const FONT_STACKS = {
@@ -32,24 +32,10 @@ function clampNum(v, d, lo, hi) {
   if (isNaN(n)) return d;
   return Math.min(hi, Math.max(lo, n));
 }
-/* 访问码尝试限速（单 isolate 内存版）：4 位纯数字若不限速，1 万次请求即可穷举 */
-const _gateHits = new Map();
+/* 访问码尝试限速（单 isolate 内存版）：4 位纯数字若不限速，1 万次请求即可穷举。
+   实现统一收口在 _edge.js 的 rateLimited()（S-04），这里只保留语义化别名。 */
 function rateLimitedByIp(request, bucket, max, windowMs) {
-  const ip = (request.headers && (request.headers.get("cf-connecting-ip")
-    || (request.headers.get("x-forwarded-for") || "").split(",")[0].trim())) || "local";
-  const k = bucket + "|" + ip;
-  const now = Date.now();
-  let rec = _gateHits.get(k);
-  if (!rec || now - rec.t > windowMs) rec = { n: 0, t: now };
-  rec.n++; rec.t = now;
-  _gateHits.set(k, rec);
-  /* 只淘汰过期键，绝不清空整表（整表 clear 会把正在生效的锁定一起解除） */
-  if (_gateHits.size > 2000) {
-    _gateHits.forEach(function (v, key) { if (now - v.t > windowMs) _gateHits.delete(key); });
-    /* 仍超限时按插入顺序淘汰最旧项：否则表会长期 > 2000，每次请求都全表扫描 */
-    while (_gateHits.size > 2000) _gateHits.delete(_gateHits.keys().next().value);
-  }
-  return rec.n > max;
+  return rateLimited(request, bucket, max, windowMs);
 }
 const escHtml = function (s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -537,14 +523,14 @@ export async function renderInvite(context, assetPath) {
     gufeng: gf || null,
     overrideAll: !galleryCustom,
   };
+  /* 预奏脚本：相册遮层 / 古风题字的覆盖语义来自 _gufeng_css.js 的 applyAlbumOverride（M-06 单一来源），
+     本地预览 build/serve.js 内嵌同一函数执行，避免线上/本地逻辑漂移。 */
   const prelude = '<script id="wb-inv-prelude">(function(){var A=Object.assign,done=false;' +
+    'var Apply=' + applyAlbumOverride.toString() + ';' +
     'Object.assign=function(){var o=A.apply(this,arguments);' +
     'if(!done&&o&&o.gallery&&o.couple){done=true;Object.assign=A;try{' +
-    'var P=' + JSON.stringify(preludeData).replace(/<\//g, '<\\/') + ';var g=o.gallery||[];var i;' +
-    'if(P.albumGufeng==="on"&&P.gufeng){for(i=0;i<g.length;i++){' +
-    'var vt=(g[i].vtext||[]).filter(Boolean);if(P.overrideAll||!vt.length){g[i].vtext=[P.gufeng.main||"",P.gufeng.sub||""];}' +
-    'if(P.overrideAll||!g[i].seal){g[i].seal=P.gufeng.seal||"";}}}' +
-    'else if(P.albumText!=="on"){for(i=0;i<g.length;i++){g[i].vtext=[];g[i].seal="";}}}catch(e){}}' +
+    'var P=' + JSON.stringify(preludeData).replace(/<\//g, '<\\/') + ';var g=o.gallery||[];' +
+    'Apply(g,P);}catch(e){}}' +
     'return o;};})();</scr' + 'ipt>';
 
   const hits = [];

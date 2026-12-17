@@ -22,10 +22,6 @@ const SRC_ASSETS = path.join(ROOT, "public", "invite");
 const SRC_FUNCTIONS = path.join(ROOT, "functions");
 const OUT = path.join(ROOT, "invite-site");
 
-/* 删除失败也不要中断（部分环境对递归删除有拦截/占用），覆盖写入即可 */
-function safeRm(p) {
-  try { fs.rmSync(p, { recursive: true, force: true }); } catch (e) { /* ignore */ }
-}
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const name of fs.readdirSync(src)) {

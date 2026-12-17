@@ -9,27 +9,28 @@
  */
 const fs = require("fs");
 const path = require("path");
+const { sliceBetween, readHtml } = require("./lib/src-slice");
 
-const HTML = path.join(__dirname, "..", "public", "invite", "index.html");
-const src = fs.readFileSync(HTML, "utf-8");
+const src = readHtml("public/invite/index.html");
 
 /* ---- 切出真实分支源码：从 mobius 分支的 "} else if" 起，到原 knot 兜底分支前 ---- */
 const START = '} else if(shapeType === "mobius"){';
 const END = '} else {  /* knot';
-const i0 = src.indexOf(START);
-const i1 = src.indexOf(END);
 let pass = 0, fail = 0;
 function ok(name, cond, extra) {
   if (cond) { pass++; console.log("OK   " + name); }
   else { fail++; console.log("FAIL " + name + (extra ? "  -> " + extra : "")); }
 }
 
-ok("在 index.html 中定位到新增分支区块", i0 > 0 && i1 > i0,
-   "i0=" + i0 + " i1=" + i1);
-if (i0 < 0 || i1 < 0) { console.log("\n结果：通过 " + pass + " / 失败 " + fail); process.exit(1); }
-
-/* +1：END 标记开头的那个 "}" 正是最后一个分支（bingdi）的闭合花括号，必须一起切进来 */
-const branchSrc = src.slice(i0, i1 + 1);
+/* endInclusive：END 标记开头的 "}" 正是最后一个分支（bingdi）的闭合花括号，必须一起切进来 */
+let branchSrc = "";
+try {
+  branchSrc = sliceBetween(src, START, END, "buildHeroObject 新增分支", { endInclusive: true });
+  ok("在 index.html 中定位到新增分支区块", branchSrc.length > 0);
+} catch (e) {
+  ok("在 index.html 中定位到新增分支区块", false, e.message);
+  console.log("\n结果：通过 " + pass + " / 失败 " + fail); process.exit(1);
+}
 
 /* ---- 最小 THREE stub（只实现新增分支用到的 API） ---- */
 function V3(x, y, z) { this.x = x || 0; this.y = y || 0; this.z = z || 0; }

@@ -1,7 +1,4 @@
 /* 请柬素材上传：R2 上传 / 列表 / 删除 / 对外访问（/invite/uploads/<key>） */
-const fs = require("fs");
-const path = require("path");
-
 const { loadFunction } = require("./lib/load-fn");
 const apiOn = loadFunction("api/[[path]].js", ["_edge.js"], ["onRequest"]).onRequest;
 /* 该路由只用于 /invite/uploads/<key> 静态直出分支，不触达渲染器 */

@@ -117,21 +117,15 @@ function handleApi(req, res, pathname) {
  * ---------------------------------------------------------------- */
 const mediaMock = require("./mock-media");
 
-const ADMIN_FIX = '<style>.geo-bar-wrap{display:none!important}</style>' +  '<script>(function(){var g=false,a=false,n=40;' +
-  'function fix(){' +
-  'var v=document.getElementById("view-geo");' +
-  'if(v&&!g){var h=v.querySelector(".card-head h3");if(h&&h.textContent.indexOf("3D")>=0)h.textContent="访客地理分布";g=true}' +
-  'var c=document.getElementById("chAttend");' +
-  'if(c){var d=c.closest?c.closest(".card"):null;if(d)d.style.display="none";' +
-  'var r=c.closest?c.closest(".pie-row"):null;if(r)r.style.gridTemplateColumns="1fr";a=true}' +
-  'if((!g||!a)&&n-->0)setTimeout(fix,300);}' +
-  'fix();})();</script>';
+/* ADMIN_FIX（地理视图微调脚本）单一来源：启动时从 functions/_admin.js 导入（M-06） */
+let ADMIN_FIX = "";
 
 /* 相册遮层 / 古风竖排题字 的离线预奏脚本（与线上 _invite.js 行为一致）。
    样式构建器 __BUILD_CSS_SRC__ 在启动时替换为 functions/_gufeng_css.js 的函数源码，
    保证线上 / 本地用同一份 lab 样式（单一来源，勿在此处手写样式）。 */
 let OFF_ALBUM_PRELUDE = String.raw`(function(){
 var buildCss=__BUILD_CSS_SRC__;
+var Apply=__APPLY_OVERRIDE_SRC__;
 var A=Object.assign,done=false;
 Object.assign=function(){var out=A.apply(this,arguments);
 if(!done&&out&&out.gallery&&out.couple){done=true;Object.assign=A;try{apply(out)}catch(e){}}
@@ -151,9 +145,9 @@ var hasCustomGallery=(stored.gallery||[]).some(function(x){return !!(x&&((Array.
 function addStyle(id,css){var s=document.createElement("style");s.id=id;s.textContent=css;document.head.appendChild(s);}
 if(!gf&&st.albumText!=="on"){
 addStyle("wb-off-clean",".gallery3d .ph>span{display:none!important}");
-(cfg.gallery||[]).forEach(function(x){x.vtext=[];x.seal="";});return;}
+Apply(cfg.gallery,{albumText:"off"});return;}
 if(gf){
-(cfg.gallery||[]).forEach(function(x){var vt=(x.vtext||[]).filter(Boolean);if(!hasCustomGallery||!vt.length){x.vtext=[gf.main||"",gf.sub||""];}if(!hasCustomGallery||!x.seal){x.seal=gf.seal||"";}});
+Apply(cfg.gallery,{albumGufeng:"on",gufeng:gf,overrideAll:!hasCustomGallery});
 var SEAL_FF="'GufengSeal','GufengZhuan','Jingfeng_ZSKSS','JFZSKSealScript','\u5d07\u7fb2\u7bc6\u9ad4','\u971e\u9d6c\u7bc6\u66f8','FZXiaoZhuanTi','\u6c49\u4eea\u7bc6\u4e66\u7e41','STKaiti','KaiTi',serif";
 /* 诗句字体栈：GufengZhuan 必须在最前（简体码位齐全）。
    旧实现用 SEAL_FF（GufengSeal 在前，只收繁体）→ 简体字缺字回退成楷体。与 _invite.js 保持一致 */
@@ -336,10 +330,14 @@ const server = http.createServer((req, res) => {
 Promise.all([
   import("../functions/_gufeng_css.js"),
   import("../functions/_invite.js"),
+  import("../functions/_admin.js"),
 ])
   .then(function (mods) {
-    OFF_ALBUM_PRELUDE = OFF_ALBUM_PRELUDE.replace("__BUILD_CSS_SRC__", mods[0].buildGufengCss.toString());
+    OFF_ALBUM_PRELUDE = OFF_ALBUM_PRELUDE
+      .replace("__BUILD_CSS_SRC__", mods[0].buildGufengCss.toString())
+      .replace("__APPLY_OVERRIDE_SRC__", mods[0].applyAlbumOverride.toString());
     STYLE_CSS = mods[1].styleCSS;
+    ADMIN_FIX = mods[2].ADMIN_FIX;
     /* 只监听回环地址：局域网内其他设备无法访问本地 mock 后台 */
     server.listen(PORT, "127.0.0.1", onListening);
   })

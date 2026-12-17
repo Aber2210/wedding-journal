@@ -1,8 +1,9 @@
--- 媒体中心从首版升级到当前版本（仅老库需要执行一次）
+-- 0001 · 媒体中心从首版升级到当前版本（仅老库需要执行一次）
+-- 版本记录：INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES ('0001_media_v2', strftime('%s','now'));
 -- 新建库直接用 schema.sql 即可，不需要跑这个文件。
 --
 -- 用法：
---   npx wrangler d1 execute wedding-journal --file=./migrations/2026-11-media-v2.sql
+--   npx wrangler d1 execute wedding-journal --file=./migrations/0001_media_v2.sql
 -- 说明：SQLite 不支持 ADD COLUMN IF NOT EXISTS。若某列已存在，该行会报
 --       "duplicate column name"，忽略它继续执行其余行即可。
 

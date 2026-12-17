@@ -146,4 +146,23 @@ function buildGufengCss(o) {
   ].join('\n');
 }
 
-export { buildGufengCss };
+/* 相册题字 / 遮层的统一语义（M-06）：
+   线上预奏脚本（_invite.js）与本地预览预奏（build/serve.js）都通过 toString 内嵌本函数执行，
+   避免「线上改了 overrideAll 规则、本地还是旧逻辑」的漂移（古风覆盖缺陷就源于两份逻辑不一致）。
+   P = { albumGufeng: 'on'|'off', albumText: 'on'|'off', gufeng: {main,sub,seal}|null, overrideAll: boolean } */
+function applyAlbumOverride(gallery, P) {
+  var g = gallery || [];
+  var i;
+  if (P.albumGufeng === "on" && P.gufeng) {
+    for (i = 0; i < g.length; i++) {
+      var vt = (g[i].vtext || []).filter(Boolean);
+      if (P.overrideAll || !vt.length) g[i].vtext = [P.gufeng.main || "", P.gufeng.sub || ""];
+      if (P.overrideAll || !g[i].seal) g[i].seal = P.gufeng.seal || "";
+    }
+  } else if (P.albumText !== "on") {
+    for (i = 0; i < g.length; i++) { g[i].vtext = []; g[i].seal = ""; }
+  }
+  return g;
+}
+
+export { buildGufengCss, applyAlbumOverride };

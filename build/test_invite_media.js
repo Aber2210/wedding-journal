@@ -1,8 +1,4 @@
 /* 请柬端：相册按分组生成 / 宾客上传入口 / 上传页直出（不需要真实网络） */
-const fs = require("fs");
-const path = require("path");
-
-const ROOT = path.join(__dirname, "..");
 const { loadFunction } = require("./lib/load-fn");
 const inviteOn = loadFunction("_invite.js", ["_edge.js", "_gufeng_css.js"], ["onRequest"]).onRequest;
 
