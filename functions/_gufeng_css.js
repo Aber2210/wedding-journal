@@ -165,4 +165,96 @@ function applyAlbumOverride(gallery, P) {
   return g;
 }
 
-export { buildGufengCss, applyAlbumOverride };
+/* 是否没有任何逐图自填题字/印章（true = 允许古风全局句覆盖全部；false = 逐图优先）。
+   线上 _invite.js 与离线预奏（serve.js 内嵌）共用，避免「自填判定」两处漂移（M-06）。 */
+function albumOverrideAll(gallery) {
+  return !(gallery || []).some(function (x) {
+    return !!(x && ((Array.isArray(x.vtext) && x.vtext.filter(Boolean).length) || (x.seal && String(x.seal).trim())));
+  });
+}
+
+/* 由后台古风配置直接产出完整样式（M-06 单一来源）：
+   - 线上 _invite.js 直接调用本函数；
+   - 本地预览 serve.js 把本函数 toString() 内嵌进离线预奏脚本（浏览器执行）后调用。
+   因此本函数必须自包含（不引用模块级常量/辅助函数，仅调用 buildGufengCss），
+   且不得包含 </script> 等可闭合标签的片段。
+   opt.fontBase：字体 URL 目录前缀（带结尾 /）：主站 '/invite/assets/fonts/'、独立站 '/assets/fonts/'、离线 'assets/fonts/'。 */
+function buildGufengCssFor(gf, opt) {
+  gf = gf || {};
+  var FONT_BASE = String((opt && opt.fontBase) || '/assets/fonts/');
+  var SEAL_FF = '"GufengSeal","GufengZhuan","Jingfeng_ZSKSS","JFZSKSealScript","崇羲篆體","霞鶩篆書",' +
+    '"FZXiaoZhuanTi","汉仪篆书繁","STKaiti","KaiTi",serif';
+  var POEM_FF = '"GufengZhuan","Jingfeng_ZSKSS","JFZSKSealScript","崇羲篆體","霞鶩篆書",' +
+    '"FZXiaoZhuanTi","汉仪篆书繁","GufengSeal","STKaiti","KaiTi",serif';
+  var MOQU_FF = '"GufengMoqu","GufengZhuan","STKaiti","KaiTi",serif';
+  var FACES = {
+    zhuan: { fam: 'GufengZhuan', file: 'gufeng-zhuan-min.woff2', ff: POEM_FF },
+    moqu: { fam: 'GufengMoqu', file: 'gufeng-moqu-min.woff2', ff: MOQU_FF },
+    xingkai: { fam: 'GufengXingkai', file: 'gufeng-xingkai-min.woff2', ff:
+      '"GufengXingkai","HYXingKaiF","汉仪行楷繁","经典行楷繁","STXingkai","华文行楷","STKaiti","KaiTi",serif' },
+    shaohua: { fam: 'GufengShaohua', file: 'gufeng-shaohua-min.woff2', ff:
+      '"GufengShaohua","PingFang SC","Microsoft YaHei",system-ui,sans-serif' },
+  };
+  var fp = FACES[gf.font] || FACES.zhuan;
+  function cn(v, d, lo, hi) {
+    var x = parseFloat(v);
+    if (isNaN(x)) return d;
+    return Math.min(hi, Math.max(lo, x));
+  }
+  function hexColor(v, d) {
+    var s = String(v == null ? '' : v).trim();
+    return /^#[0-9a-fA-F]{3,8}$/.test(s) ? s : d;
+  }
+  /* 阴文印章的斑驳遮罩：SVG evenodd 在红底和字上一起挖透明孔（含边缘残缺口），
+     模拟石印年久、钤盖不均的斑驳印痕。gf.sealWorn：0=无 2=自然 3=浓 */
+  function wornMask(worn) {
+    worn = cn(worn, 2, 0, 3);
+    if (worn <= 0) return '';
+    var seed = 20260906;
+    function r() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    var d = 'M0 0H100V100H0Z';
+    for (var i = Math.round(worn * 7); i > 0; i--) {
+      var x = (4 + r() * 92).toFixed(1), y = (4 + r() * 92).toFixed(1), rad = (.9 + r() * 2.1).toFixed(2);
+      d += 'M' + x + ' ' + y + 'a' + rad + ' ' + rad + ' 0 1 0 .02 0z';
+    }
+    for (var j = Math.round(worn * 3); j > 0; j--) {
+      var e = Math.floor(r() * 4);               /* 0上 1右 2下 3左 */
+      var rad2 = (1 + r() * 2.4).toFixed(2);
+      var px = (e === 0 || e === 2) ? (r() * 100).toFixed(1) : (e === 1 ? 100 : 0);
+      var py = (e === 1 || e === 3) ? (r() *100).toFixed(1) : (e === 0 ? 0 : 100);
+      d += 'M' + px + ' ' + py + 'a' + rad2 + ' ' + rad2 + ' 0 1 0 .02 0z';
+    }
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +
+      '<path d="' + d + '" fill="#fff" fill-rule="evenodd"/></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  /* 印章术语：朱底白字 = 阴文（白文）zhuibai；白底朱字 = 阳文（朱文）baizhu。
+     旧配置兼容：老 "yin"（当时误标，实际渲染白底朱字）→ baizhu；
+     老 "yang"（当时误标，实际朱底白字）→ zhuibai。 */
+  var sealStyle = String(gf.sealStyle || 'zhuibai');
+  if (sealStyle === 'yin') sealStyle = 'baizhu';
+  else if (sealStyle === 'yang') sealStyle = 'zhuibai';
+  return buildGufengCss({
+    fontFaces:
+      '@font-face{font-family:"GufengZhuan";src:url("' + FONT_BASE + 'gufeng-zhuan-min.woff2") format("woff2");' +
+      'font-weight:400;font-style:normal;font-display:swap}' +
+      '@font-face{font-family:"GufengSeal";src:url("' + FONT_BASE + 'gufeng-seal-min.woff2") format("woff2");' +
+      'font-weight:400;font-style:normal;font-display:swap}' +
+      (fp.fam !== 'GufengZhuan'
+        ? '@font-face{font-family:"' + fp.fam + '";src:url("' + FONT_BASE + fp.file + '") format("woff2");' +
+          'font-weight:400;font-style:normal;font-display:swap}'
+        : ''),
+    fontFF: fp.ff,
+    size: cn(gf.size, 19, 8, 72),
+    ls: cn(gf.ls, 0.22, 0, 1),
+    color: hexColor(gf.color, '#FFF9F0'),
+    stagger: cn(gf.stagger, 3, 0, 40),
+    rule: cn(gf.rule, 1, 0, 4),
+    sealFF: SEAL_FF,
+    sealSize: cn(gf.sealSize, 2.1, 0.5, 8),
+    sealStyle: sealStyle,
+    maskURI: sealStyle === 'zhuibai' ? wornMask(cn(gf.sealWorn, 2, 0, 3)) : '',
+  });
+}
+
+export { buildGufengCss, buildGufengCssFor, applyAlbumOverride, albumOverrideAll };

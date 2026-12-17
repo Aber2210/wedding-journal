@@ -124,8 +124,10 @@ let ADMIN_FIX = "";
    样式构建器 __BUILD_CSS_SRC__ 在启动时替换为 functions/_gufeng_css.js 的函数源码，
    保证线上 / 本地用同一份 lab 样式（单一来源，勿在此处手写样式）。 */
 let OFF_ALBUM_PRELUDE = String.raw`(function(){
-var buildCss=__BUILD_CSS_SRC__;
+var buildGufengCss=__BUILD_CSS_SRC__;
+var buildGufengCssFor=__GU_STYLE_SRC__;
 var Apply=__APPLY_OVERRIDE_SRC__;
+var overrideAll=__OVERRIDE_ALL_SRC__;
 var A=Object.assign,done=false;
 Object.assign=function(){var out=A.apply(this,arguments);
 if(!done&&out&&out.gallery&&out.couple){done=true;Object.assign=A;try{apply(out)}catch(e){}}
@@ -141,36 +143,13 @@ var stored=readCfg()||{};
 var st={};Object.assign(st,merged.style||{},stored.style||{});
 var cfg={gallery:merged.gallery||stored.gallery||[],style:st};
 var gf=(st.albumGufeng==="on"&&stored.gufeng)?stored.gufeng:null;
-var hasCustomGallery=(stored.gallery||[]).some(function(x){return !!(x&&((Array.isArray(x.vtext)&&x.vtext.filter(Boolean).length)||(x.seal&&String(x.seal).trim())));});
 function addStyle(id,css){var s=document.createElement("style");s.id=id;s.textContent=css;document.head.appendChild(s);}
 if(!gf&&st.albumText!=="on"){
 addStyle("wb-off-clean",".gallery3d .ph>span{display:none!important}");
 Apply(cfg.gallery,{albumText:"off"});return;}
 if(gf){
-Apply(cfg.gallery,{albumGufeng:"on",gufeng:gf,overrideAll:!hasCustomGallery});
-var SEAL_FF="'GufengSeal','GufengZhuan','Jingfeng_ZSKSS','JFZSKSealScript','\u5d07\u7fb2\u7bc6\u9ad4','\u971e\u9d6c\u7bc6\u66f8','FZXiaoZhuanTi','\u6c49\u4eea\u7bc6\u4e66\u7e41','STKaiti','KaiTi',serif";
-/* 诗句字体栈：GufengZhuan 必须在最前（简体码位齐全）。
-   旧实现用 SEAL_FF（GufengSeal 在前，只收繁体）→ 简体字缺字回退成楷体。与 _invite.js 保持一致 */
-var POEM_FF="'GufengZhuan','Jingfeng_ZSKSS','JFZSKSealScript','\u5d07\u7fb2\u7bc6\u9ad4','\u971e\u9d6c\u7bc6\u66f8','FZXiaoZhuanTi','\u6c49\u4eea\u7bc6\u4e66\u7e41','GufengSeal','STKaiti','KaiTi',serif";
-var MOQU_FF="'GufengMoqu','GufengZhuan','STKaiti','KaiTi',serif";
-var FACES={zhuan:{fam:"GufengZhuan",file:"gufeng-zhuan-min.woff2",ff:POEM_FF},
-moqu:{fam:"GufengMoqu",file:"gufeng-moqu-min.woff2",ff:MOQU_FF},
-xingkai:{fam:"GufengXingkai",file:"gufeng-xingkai-min.woff2",ff:"'GufengXingkai','HYXingKaiF','\u6c49\u4eea\u884c\u6977\u7e41','\u7ecf\u5178\u884c\u6977\u7e41','STXingkai','STKaiti','KaiTi',serif"},
-shaohua:{fam:"GufengShaohua",file:"gufeng-shaohua-min.woff2",ff:"'GufengShaohua','PingFang SC','Microsoft YaHei',system-ui,sans-serif"}};
-var fp=FACES[gf.font]||FACES.zhuan;
-function wornMask(worn){worn=n(worn,2);if(worn<=0)return"";var seed=20260906;
-function r(){seed=(seed*9301+49297)%233280;return seed/233280;}
-var d="M0 0H100V100H0Z",i,x,y,rad;
-for(i=Math.round(worn*7);i>0;i--){x=(4+r()*92).toFixed(1);y=(4+r()*92).toFixed(1);rad=(.9+r()*2.1).toFixed(2);d+="M"+x+" "+y+"a"+rad+" "+rad+" 0 1 0 .02 0z";}
-for(i=Math.round(worn*3);i>0;i--){var e=Math.floor(r()*4);rad=(1+r()*2.4).toFixed(2);
-x=e===1?100:(e===3?0:(r()*100).toFixed(1));y=e===0?0:((e===2||e===1)?(r()*100).toFixed(1):100);
-d+="M"+x+" "+y+"a"+rad+" "+rad+" 0 1 0 .02 0z";}
-var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="'+d+'" fill="#fff" fill-rule="evenodd"/></svg>';
-return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);}
-var sealStyle=String(gf.sealStyle||"zhuibai");
-if(sealStyle==="yin")sealStyle="baizhu";else if(sealStyle==="yang")sealStyle="zhuibai";
-var css=buildCss({fontFaces:"@font-face{font-family:'GufengZhuan';src:url('assets/fonts/gufeng-zhuan-min.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:'GufengSeal';src:url('assets/fonts/gufeng-seal-min.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}"+(fp.fam!=="GufengZhuan"?"@font-face{font-family:'"+fp.fam+"';src:url('assets/fonts/"+fp.file+"') format('woff2');font-weight:400;font-style:normal;font-display:swap}":""),
-fontFF:fp.ff,size:n(gf.size,19),ls:n(gf.ls,0.22),color:gf.color||"#FFF9F0",stagger:n(gf.stagger,3),rule:n(gf.rule,1),sealFF:SEAL_FF,sealSize:n(gf.sealSize,2.1),sealStyle:sealStyle,maskURI:sealStyle==="zhuibai"?wornMask(gf.sealWorn!=null?gf.sealWorn:2):""});
+Apply(cfg.gallery,{albumGufeng:"on",gufeng:gf,overrideAll:overrideAll(cfg.gallery)});
+var css=buildGufengCssFor(gf,{fontBase:"assets/fonts/"});
 addStyle("wb-off-gufeng",css);}
 }})();`;
 
@@ -335,7 +314,9 @@ Promise.all([
   .then(function (mods) {
     OFF_ALBUM_PRELUDE = OFF_ALBUM_PRELUDE
       .replace("__BUILD_CSS_SRC__", mods[0].buildGufengCss.toString())
-      .replace("__APPLY_OVERRIDE_SRC__", mods[0].applyAlbumOverride.toString());
+      .replace("__GU_STYLE_SRC__", mods[0].buildGufengCssFor.toString())
+      .replace("__APPLY_OVERRIDE_SRC__", mods[0].applyAlbumOverride.toString())
+      .replace("__OVERRIDE_ALL_SRC__", mods[0].albumOverrideAll.toString());
     STYLE_CSS = mods[1].styleCSS;
     ADMIN_FIX = mods[2].ADMIN_FIX;
     /* 只监听回环地址：局域网内其他设备无法访问本地 mock 后台 */

@@ -4,7 +4,7 @@
  * refer 源码里是 Object.assign(默认值, window.__WEDDING_CONFIG__ || {})，
  * 因此先注入即可覆盖默认值 —— refer 文件本身一行都不用改。
  */
-import { buildGufengCss, applyAlbumOverride } from './_gufeng_css.js';
+import { buildGufengCssFor, applyAlbumOverride, albumOverrideAll } from './_gufeng_css.js';
 import { safeEqual, parseCookie, gateTicket, gateCookieState, readBytesLimited, rateLimited } from './_edge.js';
 
 /* 字体预设（对应请柬设置 →「字体与排版」） */
@@ -21,17 +21,7 @@ const HEX = /^#[0-9a-fA-F]{3,8}$/;
 function safeStack(s) {
   return String(s || "").replace(/[^0-9A-Za-z\u4e00-\u9fa5 ,"'_-]/g, "").trim().slice(0, 300);
 }
-/* 颜色只接受 #hex。古风诗句颜色曾直接拼进 <style>，
-   传入 `red}</style><script>…` 就能对全体宾客形成存储型 XSS。 */
-function safeColor(v, d) {
-  const s = String(v == null ? "" : v).trim();
-  return HEX.test(s) ? s : d;
-}
-function clampNum(v, d, lo, hi) {
-  const n = parseFloat(v);
-  if (isNaN(n)) return d;
-  return Math.min(hi, Math.max(lo, n));
-}
+/* 古风颜色白名单校验与数值钳制已随样式构建迁入 _gufeng_css.js 的 buildGufengCssFor（M-06 单一来源）。 */
 /* 访问码尝试限速（单 isolate 内存版）：4 位纯数字若不限速，1 万次请求即可穷举。
    实现统一收口在 _edge.js 的 rateLimited()（S-04），这里只保留语义化别名。 */
 function rateLimitedByIp(request, bucket, max, windowMs) {
@@ -404,80 +394,8 @@ export async function renderInvite(context, assetPath) {
     html = html.replace(/\.slice\(0,\s*2\)/, '.slice(0, 4)');
     if (html === htmlBeforeSlice) cfgErr = cfgErr || '古风印章放宽（slice(0,2)→slice(0,4)）未命中模板';
     const base = url.pathname.replace(/\/+$/, ''); /* 主站 /invite，独立站 ''（根路径） */
-    /* 印章固定篆书；诗句字体可切换（zhuan 默认 / xingkai / shaohua） */
-    const SEAL_FF = '"GufengSeal","GufengZhuan","Jingfeng_ZSKSS","JFZSKSealScript","崇羲篆體","霞鶩篆書",' +
-      '"FZXiaoZhuanTi","汉仪篆书繁","STKaiti","KaiTi",serif';
-    /* 诗句字体栈：必须以 GufengZhuan（京奉篆书，简体码位齐全）开头。
-       旧实现把 SEAL_FF 直接当诗句栈用（GufengSeal 排第一），而 GufengSeal 只收繁体码位，
-       简体字缺字就沿栈一路回退到 STKaiti/KaiTi —— 即"篆体显示不全、部分字变楷体"。
-       注意 GufengSeal 仍保留在栈末尾作兜底，印章则专用 SEAL_FF。 */
-    const POEM_FF = '"GufengZhuan","Jingfeng_ZSKSS","JFZSKSealScript","崇羲篆體","霞鶩篆書",' +
-      '"FZXiaoZhuanTi","汉仪篆书繁","GufengSeal","STKaiti","KaiTi",serif';
-    /* 墨趣古风体：现代风格古风体，简体码位齐全，作为诗句字体的第二种选择 */
-    const MOQU_FF = '"GufengMoqu","GufengZhuan","STKaiti","KaiTi",serif';
-    const FONT_FACES = {
-      zhuan: { fam: 'GufengZhuan', file: 'gufeng-zhuan-min.woff2', ff: POEM_FF },
-      moqu: { fam: 'GufengMoqu', file: 'gufeng-moqu-min.woff2', ff: MOQU_FF },
-      xingkai: { fam: 'GufengXingkai', file: 'gufeng-xingkai-min.woff2', ff:
-        '"GufengXingkai","HYXingKaiF","汉仪行楷繁","经典行楷繁","STXingkai","华文行楷","STKaiti","KaiTi",serif' },
-      shaohua: { fam: 'GufengShaohua', file: 'gufeng-shaohua-min.woff2', ff:
-        '"GufengShaohua","PingFang SC","Microsoft YaHei",system-ui,sans-serif' }
-    };
-    const fp = FONT_FACES[gf.font] || FONT_FACES.zhuan;
-    const n = function (v, d) { const x = parseFloat(v); return isNaN(x) ? d : x; };
-    /* 阴文印章的斑驳遮罩：SVG evenodd 在红底和字上一起挖透明孔（含边缘残缺口），
-       模拟石印年久、钤盖不均的斑驳印痕。gf.sealWorn：0=无 2=自然 3=浓 */
-    const wornMask = function (worn) {
-      worn = n(worn, 2);
-      if (worn <= 0) return '';
-      let seed = 20260906;
-      const r = function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-      let d = 'M0 0H100V100H0Z';
-      for (let i = Math.round(worn * 7); i > 0; i--) {
-        const x = (4 + r() * 92).toFixed(1), y = (4 + r() * 92).toFixed(1), rad = (.9 + r() * 2.1).toFixed(2);
-        d += 'M' + x + ' ' + y + 'a' + rad + ' ' + rad + ' 0 1 0 .02 0z';
-      }
-      for (let i = Math.round(worn * 3); i > 0; i--) {
-        const e = Math.floor(r() * 4);           /* 0上 1右 2下 3左 */
-        const rad = (1 + r() * 2.4).toFixed(2);
-        const px = (e === 0 || e === 2) ? (r() * 100).toFixed(1) : (e === 1 ? 100 : 0);
-        const py = (e === 1 || e === 3) ? (r() * 100).toFixed(1) : (e === 0 ? 0 : 100);
-        d += 'M' + px + ' ' + py + 'a' + rad + ' ' + rad + ' 0 1 0 .02 0z';
-      }
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +
-        '<path d="' + d + '" fill="#fff" fill-rule="evenodd"/></svg>';
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    };
-    /* 印章术语：朱底白字 = 阴文（白文）zhuibai；白底朱字 = 阳文（朱文）baizhu。
-       旧配置兼容：老 "yin"（当时误标，实际渲染白底朱字）→ baizhu；
-       老 "yang"（当时误标，实际朱底白字）→ zhuibai。 */
-    let sealStyle = String(gf.sealStyle || 'zhuibai');
-    if (sealStyle === 'yin') sealStyle = 'baizhu';
-    else if (sealStyle === 'yang') sealStyle = 'zhuibai';
-    /* 样式主体：逐字搬运自 lab/gufeng-vtext 的现成实现（单一来源 functions/_gufeng_css.js，
-       本地离线预览 build/serve.js 也用它），这里只传后台配置的参数。 */
-    gufengStyle = buildGufengCss({
-      fontFaces:
-        '@font-face{font-family:"GufengZhuan";src:url("' + base + '/assets/fonts/gufeng-zhuan-min.woff2") format("woff2");' +
-        'font-weight:400;font-style:normal;font-display:swap}' +
-        '@font-face{font-family:"GufengSeal";src:url("' + base + '/assets/fonts/gufeng-seal-min.woff2") format("woff2");' +
-        'font-weight:400;font-style:normal;font-display:swap}' +
-        (fp.fam !== 'GufengZhuan'
-          ? '@font-face{font-family:"' + fp.fam + '";src:url("' + base + '/assets/fonts/' + fp.file + '") format("woff2");' +
-            'font-weight:400;font-style:normal;font-display:swap}'
-          : ''),
-      fontFF: fp.ff,
-      size: clampNum(gf.size, 19, 8, 72),
-      ls: clampNum(gf.ls, 0.22, 0, 1),
-      /* 必须是 #hex 白名单：否则可闭合 </style> 注入脚本 */
-      color: safeColor(gf.color, '#FFF9F0'),
-      stagger: clampNum(gf.stagger, 3, 0, 40),
-      rule: clampNum(gf.rule, 1, 0, 4),
-      sealFF: SEAL_FF,
-      sealSize: clampNum(gf.sealSize, 2.1, 0.5, 8),
-      sealStyle: sealStyle,
-      maskURI: sealStyle === 'zhuibai' ? wornMask(clampNum(gf.sealWorn, 2, 0, 3)) : '',
-    });
+    /* 样式由 _gufeng_css.js 的 buildGufengCssFor 产出（M-06 单一来源，本地预览内嵌同一函数）；base 已在上方按路径计算 */
+    gufengStyle = buildGufengCssFor(gf, { fontBase: base + '/assets/fonts/' });
   }
 
   /* 相册题字 / 古风竖排：装一个 Object.assign 钩子，抢在 refer 合并完默认配置后
@@ -513,15 +431,11 @@ export async function renderInvite(context, assetPath) {
   /* 是否「用户自己逐图填过题字/印章」：决定古风全局句是只补空位还是覆盖全部。
      refer 默认 gallery 自带示例题字（"林间初逢光照处/囍" 等），不能被当成用户配置；
      否则只开「古风竖排题字」不配相册时，页面上仍是 refer 示例诗句而非古风全局句。 */
-  const galleryCustom = (cfg.gallery || []).some(function (x) {
-    return !!(x && ((Array.isArray(x.vtext) && x.vtext.filter(Boolean).length) ||
-      (x.seal && String(x.seal).trim())));
-  });
   const preludeData = {
     albumGufeng: (cfg.style && cfg.style.albumGufeng) || 'off',
     albumText: (cfg.style && cfg.style.albumText) || 'off',
     gufeng: gf || null,
-    overrideAll: !galleryCustom,
+    overrideAll: albumOverrideAll(cfg.gallery),
   };
   /* 预奏脚本：相册遮层 / 古风题字的覆盖语义来自 _gufeng_css.js 的 applyAlbumOverride（M-06 单一来源），
      本地预览 build/serve.js 内嵌同一函数执行，避免线上/本地逻辑漂移。 */
