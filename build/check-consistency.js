@@ -101,5 +101,59 @@ if (migNums.some((n, i) => i > 0 && Number(n) <= Number(migNums[i - 1]))) fail("
 if (!schemaTables.has("schema_migrations")) fail("schema.sql 缺少 schema_migrations 表");
 else okMsg("schema.sql 含 schema_migrations 版本表");
 
+/* ---------- 5. 迁移演练（A-06）：旧库按序执行 0001→0002，新库 schema.sql 一次建全 ---------- */
+(function migrationDryRun() {
+  let DatabaseSync;
+  try { ({ DatabaseSync } = require("node:sqlite")); } catch (e) {
+    fail("无法加载 node:sqlite（需 Node ≥22.13，engine 已声明）：" + e.message);
+    return;
+  }
+  try {
+    /* 5a. 模拟旧版 media 表（迁移前只有基础列） */
+    const db = new DatabaseSync(":memory:");
+    db.exec("CREATE TABLE media (id TEXT PRIMARY KEY, r2key TEXT NOT NULL UNIQUE, name TEXT NOT NULL, " +
+      "group_id TEXT, kind TEXT NOT NULL DEFAULT 'image', mime TEXT, size INTEGER NOT NULL DEFAULT 0, " +
+      "sort INTEGER NOT NULL DEFAULT 0, visibility TEXT NOT NULL DEFAULT 'public', " +
+      "created_at INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0);");
+    db.exec(schemaMigrationsDdl());
+    const sql1 = fs.readFileSync(path.join(migDir, "0001_media_v2.sql"), "utf-8");
+    db.exec(sql1);
+    db.exec("INSERT INTO media (id, r2key, name, kind, size, device) VALUES ('old1','u/2612/a.jpg','旧照','image',1,NULL);");
+    db.exec("INSERT INTO media (id, r2key, name, kind, size, device) VALUES ('old2','u/2612/b.jpg','宾客·小王','image',1,'devhash');");
+    const sql2 = fs.readFileSync(path.join(migDir, "0002_media_source.sql"), "utf-8");
+    db.exec(sql2);
+    const rows = db.prepare("SELECT id, source, fav, status, deleted_at, thumb_key, device FROM media ORDER BY id").all();
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+    if (!byId.old1 || byId.old1.source !== "admin" || !byId.old2 || byId.old2.source !== "guest") {
+      fail("迁移演练：0002 回填 source 不符合预期（无 device→admin，有 device→guest）：" + JSON.stringify(rows));
+    } else if (typeof byId.old1.fav !== "number" || byId.old1.status == null || !("deleted_at" in byId.old1)) {
+      fail("迁移演练：0001 新增列缺失：" + JSON.stringify(rows));
+    } else {
+      db.prepare("INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (?, ?)").run("0002_media_source", Date.now());
+      const rec = db.prepare("SELECT version FROM schema_migrations").all().map((r) => r.version);
+      if (rec.indexOf("0002_media_source") < 0) fail("迁移演练：schema_migrations 记录写入失败");
+      else okMsg("迁移演练：旧库 0001→0002 执行成功（source 回填 / 新增列 / 版本记录）");
+    }
+    db.close();
+
+    /* 5b. 新库：schema.sql 一次建全（含最近迁移列与 schema_migrations） */
+    const db2 = new DatabaseSync(":memory:");
+    db2.exec(schemaSrc);
+    const cols = db2.prepare("PRAGMA table_info(media)").all().map((r) => r.name);
+    const need = ["fav", "likes", "thumb_key", "status", "uploader", "taken_at", "sha256", "deleted_at", "device", "source"];
+    const missing = need.filter((c) => cols.indexOf(c) < 0);
+    if (missing.length) fail("schema.sql 的 media 表缺少列：" + missing.join(","));
+    else if (!schemaTables.has("schema_migrations")) fail("schema.sql 缺少 schema_migrations");
+    else okMsg("迁移演练：新库 schema.sql 一次建全（media 含最新 " + need.length + " 列 + schema_migrations）");
+    db2.close();
+  } catch (e) {
+    fail("迁移演练异常：" + (e && e.message));
+  }
+})();
+
+function schemaMigrationsDdl() {
+  return "CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at INTEGER NOT NULL DEFAULT 0);";
+}
+
 console.log("\n一致性检查：失败 " + bad);
 process.exit(bad ? 1 : 0);

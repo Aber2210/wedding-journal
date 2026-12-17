@@ -44,6 +44,43 @@ npx wrangler pages secret put ADMIN_TOKEN       # 邀请函后台令牌，至少
 npx wrangler pages deploy public --project-name wedding-journal
 ```
 
+### 已有旧库升级（2026-12-16 整治后必做）
+
+`schema.sql` 只在建新库时足够；**已有 D1 库不会因 `CREATE TABLE IF NOT EXISTS` 自动补列**，按序号跑迁移并记版本：
+
+```bash
+npx wrangler@4 d1 execute wedding-journal --file=./migrations/0001_media_v2.sql   # 仅 2026-11 前的旧库
+npx wrangler@4 d1 execute wedding-journal --file=./migrations/0002_media_source.sql
+# 每条成功后写入版本（见 migrations/README.md）：
+#   INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES ('0002_media_source', strftime('%s','now'));
+```
+
+> SQLite 的 `ADD COLUMN` 不幂等：列已存在时报 `duplicate column name` 可忽略该句，但要把后面的回填 UPDATE 执行完。
+> 本地已用 `node:sqlite` 做迁移演练（`npm run lint` 的 `check-consistency.js` 第 5 节：旧库 0001→0002 回填 + 新库 schema.sql 一次建全）。
+
+### 收尾上线检查清单（2026-12-17）
+
+```bash
+cd wedding-cf
+npm install                 # 含 eslint；CI/Linux 或 npmmirror
+npm run lint                # node --check(104 脚本) + 表清单/生成器/迁移一致性 + ESLint + i18n 同步
+npm test                    # 24 套件全绿（~100s）
+npm run test:cov            # c8 覆盖率门禁：functions/**/*.js 行覆盖 ≥60%（实测 ~88–90%）
+node build/build-invite-site.js   # 重建 invite-site/（4 个渲染模块逐字复制主站）
+npx wrangler pages deploy public --project-name wedding-journal
+cd invite-site && npx wrangler pages deploy public --project-name wedding-invite
+```
+
+上线后 1 分钟冒烟（都应 200/成功，无 404/500）：
+
+- `GET /api/health` → `{ ok: true, db: true, r2: true, ts: … }`
+- `GET /invite/assets/bgm.mp3`（115KB MP3，旧 `assets/bgm.wav` 已删除且服务端自动归一）
+- `GET /invite/assets/fonts/gufeng-seal-min.woff2`（40KB）、`gufeng-zhuan-min.woff2`（609KB）
+- 打开 `/invite/` 开启古风题字：Network 字体总下载约 0.65MB（旧版 4.37MB）
+- 登录后台 → 保存一次请柬设置（验证 config rev 写入）→ 打开邀请函后台（Bearer 短时票据生效）
+- `ADMIN_TOKEN` 曾以 `?token=` 出现在日志/浏览器历史：按安全惯例用 `pages secret put ADMIN_TOKEN` 轮换一次；
+  旧门禁静态票据宽限至 2026-12-24 UTC 自动失效（换访问码后旧票据立即失效）。
+
 ## 初始化首个管理员
 
 D1 初始为空，需先建管理员（之后就能在「设置 → 管理员」里增删改）：
