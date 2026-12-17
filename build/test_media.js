@@ -339,6 +339,42 @@ async function upload(db, bucket, name, opts) {
     assert(bucket._store.has(d.item.key), "公开对象不存在");
   });
 
+  /* ---------- 两阶段搬迁：写库失败 → 回滚新副本，旧对象仍可用（C-01 残留窗口） ---------- */
+  const rowBefore = db._raw.prepare("SELECT r2key, visibility, thumb_key FROM media WHERE id = ?").get(id1);
+  const oldKeyBefore = rowBefore.r2key;
+  const expectNewKey = "p/" + oldKeyBefore.slice(2);
+  let failOnce = true;
+  const flakyDb = {
+    prepare(sql) {
+      const st = db.prepare(sql);
+      if (/^UPDATE media SET /.test(sql)) {
+        const origRun = st.run.bind(st);
+        st.run = async function () {
+          if (failOnce) { failOnce = false; throw new Error("simulated db failure"); }
+          return origRun();
+        };
+      }
+      return st;
+    },
+    batch: (s) => db.batch(s),
+  };
+  const flakyRes = await call(flakyDb, bucket, "/api/media", { method: "PATCH", body: { id: id1, visibility: "private" } });
+  await chk("切换可见性时写库失败 -> 500，且原对象与新副本状态一致（不留悬空 key）", () => {
+    assert(flakyRes.status === 500, "状态 " + flakyRes.status);
+    const after = db._raw.prepare("SELECT r2key, visibility FROM media WHERE id = ?").get(id1);
+    assert(after.r2key === oldKeyBefore && after.visibility === "public", "DB 被改动了: " + JSON.stringify(after));
+    assert(bucket._store.has(oldKeyBefore), "旧对象被提前删除（会造成 404）");
+    assert(!bucket._store.has(expectNewKey), "失败后新副本未清理");
+  });
+  const retryPriv = await call(db, bucket, "/api/media", { method: "PATCH", body: { id: id1, visibility: "private" } });
+  const retryPrivBody = await json(retryPriv);
+  await chk("失败后重试可正常切换，旧 key 在新状态下被清掉", () => {
+    assert(retryPriv.status === 200 && bucket._store.has(expectNewKey), "重试未成功");
+    assert(!bucket._store.has(oldKeyBefore), "旧 key 在 DB 更新成功后仍未删除");
+    assert(retryPrivBody.item && retryPrivBody.item.key === expectNewKey, "返回 key 不对");
+  });
+  await call(db, bucket, "/api/media", { method: "PATCH", body: { id: id1, visibility: "public" } });
+
   /* ---------- 统计 ---------- */
   r = await call(db, bucket, "/api/media/stats");
   d = await json(r);

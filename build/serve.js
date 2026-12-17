@@ -198,8 +198,11 @@ function transformOfflineHtml(filePath, html, url) {
        refer 的 Object.assign(默认值, window.__WEDDING_CONFIG__ || {}) 会用它们覆盖默认值。 */
     let head = "";
     if (LOCAL_CFG && Object.keys(LOCAL_CFG).length) {
+      /* 与线上 _invite.js 一致：旧默认背景音乐指向转码后的 mp3 */
+      const cfgOut = Object.assign({}, LOCAL_CFG);
+      if (!cfgOut.bgmUrl || cfgOut.bgmUrl === "assets/bgm.wav") cfgOut.bgmUrl = "assets/bgm.mp3";
       head += '<script>window.__WEDDING_CONFIG__=' +
-        JSON.stringify(LOCAL_CFG).replace(/<\//g, "<\\/") + ";</scr" + "ipt>";
+        JSON.stringify(cfgOut).replace(/<\//g, "<\\/") + ";</scr" + "ipt>";
     }
     /* 预奏脚本：应用 相册遮层隐藏 / 古风竖排题字，与线上 _invite.js 行为一致 */
     head += '<script id="wb-off-album">' + OFF_ALBUM_PRELUDE + "</scr" + "ipt>";

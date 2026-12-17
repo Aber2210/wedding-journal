@@ -60,6 +60,18 @@ async function render(cfg) {
   await chk("refer 源文件未被改动（仍含原始默认值）", () => {
     assert(base.html.indexOf('couple: { a: "Krist"') > 0, "refer 默认配置被破坏");
   });
+  await chk("背景音乐：未配置时注入 mp3 默认值（refer 默认 wav 被替换）", () => {
+    assert(/"bgmUrl":\s*"assets\/bgm\.mp3"/.test(base.html), "未注入 mp3 默认值");
+  });
+  const bgmLegacy = await render({ bgmUrl: "assets/bgm.wav" });
+  await chk("背景音乐：旧默认值 assets/bgm.wav 归一为 mp3", () => {
+    assert(/"bgmUrl":\s*"assets\/bgm\.mp3"/.test(bgmLegacy.html), "旧默认值未归一");
+    assert(bgmLegacy.html.indexOf('"bgmUrl":"assets/bgm.wav"') < 0, "旧 wav 值仍在注入配置中");
+  });
+  const bgmCustom = await render({ bgmUrl: "https://cdn.example.com/a.wav" });
+  await chk("背景音乐：自定义外链原样保留", () => {
+    assert(bgmCustom.html.indexOf("https://cdn.example.com/a.wav") > 0, "自定义值被改写");
+  });
 
   /* 2. 文案合并 */
   const withText = await render({ i18nOverride: { zh: { "hero.cn": "我们要结婚啦" } } });

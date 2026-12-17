@@ -161,11 +161,13 @@ async function relocateMedia(env, row, prefix, fromTrash) {
   const obj = await env.INV_ASSETS.get(cur);
   if (!obj) return null;
 
-  /* 顺序：先搬缩略图（失败则主对象未动，旧 key 仍可访问），再搬主对象并删旧；
-     旧实现先删旧主图再搬缩略图 —— 缩略图一旦失败，数据库仍指向已删除的旧 key，
-     素材会永久 404。任一步失败都要把已写入的新副本清掉，避免留下公开副本。 */
+  /* 两阶段搬迁（见 C-01）：本函数只负责「复制到新前缀」，绝不删旧 key。
+     删旧 key 交给 DB 更新成功后的 dropRelocatedOld() —— 若 DB UPDATE 失败，
+     旧 key 仍在原处，记录继续可用；若反过来先删旧再写库，一次写库失败就永久 404。
+     顺序：先搬缩略图，再搬主对象；任一步失败清掉已写入的新副本并抛错。 */
   let thumbKey;
   let thumbMoved = false;
+  let newThumbKey = null;
   const tk = row.thumb_key ? want + String(row.thumb_key).slice(2) : null;
   if (row.thumb_key) {
     const tobj = await env.INV_ASSETS.get(row.thumb_key);
@@ -174,25 +176,36 @@ async function relocateMedia(env, row, prefix, fromTrash) {
         httpMetadata: tobj.httpMetadata, customMetadata: tobj.customMetadata,
       });
       thumbMoved = true;
+      newThumbKey = tk;
     }
   }
-  let mainPut = false;
   try {
     await env.INV_ASSETS.put(newKey, obj.body, {
       httpMetadata: obj.httpMetadata, customMetadata: obj.customMetadata,
     });
-    mainPut = true;
-    await env.INV_ASSETS.delete(cur);
   } catch (e) {
-    try { if (mainPut) await env.INV_ASSETS.delete(newKey); } catch (x) { }
     try { if (thumbMoved) await env.INV_ASSETS.delete(tk); } catch (x) { }
     throw new Error('切换可见性失败：素材搬迁未完成');
   }
-  if (thumbMoved) {
-    try { await env.INV_ASSETS.delete(row.thumb_key); } catch (e) { /* 旧缩略图残留不影响可用性 */ }
-    thumbKey = tk;
-  }
-  return { r2key: newKey, thumbKey: thumbKey };
+  if (thumbMoved) thumbKey = tk;
+  return {
+    r2key: newKey, thumbKey: thumbKey,
+    oldKey: cur, newThumbKey: newThumbKey,
+    oldThumbKey: thumbMoved ? String(row.thumb_key) : null,
+  };
+}
+/** 两阶段搬迁 · 第二阶段：DB 已指向新 key 之后再删旧 key。
+   失败只留下旧前缀孤儿（不影响访问，可由 sweep 清理），绝不把错误抛给调用方。 */
+async function dropRelocatedOld(env, moved) {
+  if (!moved) return;
+  try { if (moved.oldKey && moved.oldKey !== moved.r2key) await env.INV_ASSETS.delete(moved.oldKey); } catch (e) { }
+  try { if (moved.oldThumbKey && moved.oldThumbKey !== moved.newThumbKey) await env.INV_ASSETS.delete(moved.oldThumbKey); } catch (e) { }
+}
+/** 两阶段搬迁 · 写库失败时回滚：删掉新副本，旧 key 未动，记录仍可正常访问。 */
+async function rollbackRelocated(env, moved) {
+  if (!moved) return;
+  try { if (moved.r2key) await env.INV_ASSETS.delete(moved.r2key); } catch (e) { }
+  try { if (moved.newThumbKey) await env.INV_ASSETS.delete(moved.newThumbKey); } catch (e) { }
 }
 /** 统一输出媒体对象：私密素材给带签名的临时地址（2 小时），公开素材走 /invite/uploads。 */
 async function mediaOut(env, r, now) {
@@ -1194,14 +1207,16 @@ async function handle(context) {
         ).all();
         let repaired = 0, failed = 0;
         for (const r of (rows.results || [])) {
+          let moved = null;
           try {
-            const moved = await relocateMedia(env, r, 'x/');
+            moved = await relocateMedia(env, r, 'x/');
             if (!moved) { failed++; continue; }
             await env.DB.prepare(
               'UPDATE media SET r2key = ?, thumb_key = COALESCE(?, thumb_key), updated_at = ? WHERE id = ?'
             ).bind(moved.r2key, moved.thumbKey === undefined ? null : moved.thumbKey, Date.now(), r.id).run();
+            await dropRelocatedOld(env, moved);
             repaired++;
-          } catch (e) { failed++; }
+          } catch (e) { await rollbackRelocated(env, moved); failed++; }
         }
         return ok({ scanned: (rows.results || []).length, repaired: repaired, failed: failed });
       }
@@ -1354,15 +1369,17 @@ async function handle(context) {
         }
         if ('note' in b) { sets.push('note = ?'); args.push(String(b.note || '').slice(0, 500)); }
         if ('tags' in b) { sets.push('tags = ?'); args.push(JSON.stringify(Array.isArray(b.tags) ? b.tags.slice(0, 20) : [])); }
+        let relocated = null;
         if ('visibility' in b) {
           const vis = b.visibility === 'private' ? 'private' : 'public';
           sets.push('visibility = ?'); args.push(vis);
           /* 必须把对象搬到对应前缀：/invite/uploads 只服务 u/，
-             只改数据库标记的话，私密文件依旧能凭原地址公开取到。 */
-          const moved = await relocateMedia(env, row, vis === 'private' ? 'p/' : 'u/');
-          if (moved) {
-            sets.push('r2key = ?'); args.push(moved.r2key);
-            if (moved.thumbKey !== undefined) { sets.push('thumb_key = ?'); args.push(moved.thumbKey); }
+             只改数据库标记的话，私密文件依旧能凭原地址公开取到。
+             两阶段：先复制到新前缀，DB 写成功后再删旧 key（写库失败则回滚新副本）。 */
+          relocated = await relocateMedia(env, row, vis === 'private' ? 'p/' : 'u/');
+          if (relocated) {
+            sets.push('r2key = ?'); args.push(relocated.r2key);
+            if (relocated.thumbKey !== undefined) { sets.push('thumb_key = ?'); args.push(relocated.thumbKey); }
           }
         }
         if ('fav' in b) { sets.push('fav = ?'); args.push(b.fav ? 1 : 0); }
@@ -1378,7 +1395,13 @@ async function handle(context) {
         }
         if (!sets.length) return fail('没有要更新的字段');
         sets.push('updated_at = ?'); args.push(Date.now(), id);
-        await env.DB.prepare('UPDATE media SET ' + sets.join(', ') + ' WHERE id = ?').bind(...args).run();
+        try {
+          await env.DB.prepare('UPDATE media SET ' + sets.join(', ') + ' WHERE id = ?').bind(...args).run();
+        } catch (e) {
+          await rollbackRelocated(env, relocated);
+          return fail('更新失败，素材已保留原地址', 500);
+        }
+        await dropRelocatedOld(env, relocated);
         const fresh = await env.DB.prepare('SELECT * FROM media WHERE id = ?').bind(id).first();
         return ok({ item: await mediaOut(env, fresh, now) });
       }
@@ -1426,7 +1449,8 @@ async function handle(context) {
           if (!row) continue;
           if (!hard) {
             const nowTs = Date.now();
-            /* 回收站语义 = 不再对外可访问：把对象搬到 x/，公开路由会 404 */
+            /* 回收站语义 = 不再对外可访问：把对象搬到 x/，公开路由会 404。
+               两阶段：先复制到 x/，DB 写成功后再删 u//p/ 旧 key。 */
             const moved = await relocateMedia(env, row, 'x/');
             const sets = ['deleted_at = ?', 'updated_at = ?'];
             const args = [nowTs, nowTs];
@@ -1435,10 +1459,17 @@ async function handle(context) {
               if (moved.thumbKey !== undefined) { sets.push('thumb_key = ?'); args.push(moved.thumbKey); }
             }
             args.push(mid);
-            const r = await env.DB.prepare(
-              'UPDATE media SET ' + sets.join(', ') + ' WHERE id = ? AND deleted_at IS NULL'
-            ).bind(...args).run();
-            if (r.meta && r.meta.changes) done.push(mid);
+            let r;
+            try {
+              r = await env.DB.prepare(
+                'UPDATE media SET ' + sets.join(', ') + ' WHERE id = ? AND deleted_at IS NULL'
+              ).bind(...args).run();
+            } catch (e) {
+              await rollbackRelocated(env, moved);
+              throw e;
+            }
+            if (r.meta && r.meta.changes) { await dropRelocatedOld(env, moved); done.push(mid); }
+            else await rollbackRelocated(env, moved);
             continue;
           }
           /* 真删：先收集，循环外统一「先删 D1（batch 事务）→ 再并发删 R2」。
@@ -1489,8 +1520,16 @@ async function handle(context) {
             if (moved.thumbKey !== undefined) { sets.push('thumb_key = ?'); args.push(moved.thumbKey); }
           }
           args.push(mid);
-          const r = await env.DB.prepare('UPDATE media SET ' + sets.join(', ') + ' WHERE id = ?').bind(...args).run();
-          if (r.meta && r.meta.changes) restored++;
+          let r;
+          try {
+            r = await env.DB.prepare('UPDATE media SET ' + sets.join(', ') + ' WHERE id = ?').bind(...args).run();
+          } catch (e) {
+            /* 写库失败：删掉 u//p/ 新副本，对象仍在 x/，记录可再次恢复 */
+            await rollbackRelocated(env, moved);
+            throw e;
+          }
+          if (r.meta && r.meta.changes) { restored++; await dropRelocatedOld(env, moved); }
+          else await rollbackRelocated(env, moved);
         }
         return ok({ restored: restored });
       }
@@ -1750,8 +1789,11 @@ async function handle(context) {
           if (String(r2.r2key).slice(0, 2) === want) continue;
           const moved = await relocateMedia(env, r2, isPrivate ? 'p/' : 'u/');
           if (!moved) { orphan++; continue; }
-          await env.DB.prepare('UPDATE media SET r2key = ?, thumb_key = COALESCE(?, thumb_key), updated_at = ? WHERE id = ?')
-            .bind(moved.r2key, moved.thumbKey === undefined ? null : moved.thumbKey, Date.now(), r2.id).run();
+          try {
+            await env.DB.prepare('UPDATE media SET r2key = ?, thumb_key = COALESCE(?, thumb_key), updated_at = ? WHERE id = ?')
+              .bind(moved.r2key, moved.thumbKey === undefined ? null : moved.thumbKey, Date.now(), r2.id).run();
+          } catch (e) { await rollbackRelocated(env, moved); throw e; }
+          await dropRelocatedOld(env, moved);
           fixed++;
         }
         return ok({ added: added, scanned: objs.length, fixed: fixed, skipped: orphan });

@@ -519,6 +519,11 @@ export async function renderInvite(context, assetPath) {
     } catch (e) { /* 读失败沿用原配置，不能因为相册把整页拖挂 */ }
   }
 
+  /* 背景音乐已转码为 mp3（1.4MB WAV → 115KB，单声道 22050Hz VBR q2）。
+     refer 模板默认值与旧配置里都写着 'assets/bgm.wav'，这里统一改成 mp3；
+     用户自定义的外链/其它路径原样保留。refer 源文件一行不改。 */
+  if (!cfg.bgmUrl || cfg.bgmUrl === 'assets/bgm.wav') cfg.bgmUrl = 'assets/bgm.mp3';
+
   /* 是否「用户自己逐图填过题字/印章」：决定古风全局句是只补空位还是覆盖全部。
      refer 默认 gallery 自带示例题字（"林间初逢光照处/囍" 等），不能被当成用户配置；
      否则只开「古风竖排题字」不配相册时，页面上仍是 refer 示例诗句而非古风全局句。 */

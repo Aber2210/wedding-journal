@@ -25,9 +25,9 @@ const TEST_CFG = {
   photo: "assets/photos/wed-kiss-petals.jpg",
   heroBg: { url: "assets/photos/wed-gold-rings.jpg", dim: 0.7, blur: 4 },
   heroShape: { type: "rings", opacity: 0.3, scale: 1.5, y: 0 },
-  /* 背景音乐故意指向 story.mp4（区别于默认 bgm.wav，证明注入生效） */
+  /* 背景音乐故意指向 story.mp4（区别于默认 bgm.mp3，证明注入生效） */
   bgmUrl: "assets/story.mp4",
-  storyVideo: { sources: ["assets/story.mp4", "assets/bgm.wav"], poster: "assets/photos/wed-pink-bouquet.jpg" },
+  storyVideo: { sources: ["assets/story.mp4", "assets/bgm.mp3"], poster: "assets/photos/wed-pink-bouquet.jpg" },
   gallery: [
     { src: "assets/photos/wed-couple-backlit.jpg", label: "T1, 2019", pos: "50% 30%", vtext: ["第一张景句测试", "甲辰春"], seal: "印一" },
     { src: "assets/photos/wed-kiss-petals.jpg", label: "T2, 2020", pos: "50% 25%", vtext: ["第二张景句测试", "乙巳夏"], seal: "印二" },

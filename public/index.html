@@ -5104,18 +5104,24 @@ function viewMoment(m) {
 /* =========================================================
    请柬后台：请柬设置 / 请柬数据 两个子页（左侧次级导航）
    ========================================================= */
+/* 旧默认背景音乐 assets/bgm.wav 已转码为 assets/bgm.mp3（1.4MB → 115KB）。
+   读入配置与写入配置时统一归一，服务端渲染同样兜底，refer 模板不改。 */
+function invNormCfg(cfg) {
+  if (cfg && typeof cfg === "object" && (!cfg.bgmUrl || cfg.bgmUrl === "assets/bgm.wav")) cfg.bgmUrl = "assets/bgm.mp3";
+  return cfg;
+}
 function invLoadCfg() {
   S.invLoadState = "loading";
   S.invLoadErr = "";
   if (isOffline()) {
-    try { S.invCfg = JSON.parse(getKV("inviteCfg", "{}") || "{}"); } catch (e) { S.invCfg = {}; }
+    try { S.invCfg = invNormCfg(JSON.parse(getKV("inviteCfg", "{}") || "{}")); } catch (e) { S.invCfg = {}; }
     S.invLoadState = "ok";
     return Promise.resolve(S.invCfg);
   }
   /* 读取失败必须冒泡：旧实现 catch 成 {}，用户看到空表单，
      一按「保存并应用」就把云端配置整体覆盖成空白。 */
   return apiFetch("/invite/config").then(function (d) {
-    S.invCfg = d.config || {};
+    S.invCfg = invNormCfg(d.config || {});
     S.invLoadState = "ok";
     return S.invCfg;
   }).catch(function (e) {
@@ -5403,7 +5409,7 @@ var INV_ASSETS = {
     "assets/photos/wed-rings-bouquet.jpg", "assets/photos/wed-rings-hands.jpg",
     "assets/couple.jpeg", "assets/hero-bg.jpg"
   ],
-  audio: ["assets/bgm.wav"],
+  audio: ["assets/bgm.mp3"],
   video: ["assets/story.mp4"]
 };
 function invAssetBase() { return isOffline() ? "invite/" : "/invite/"; }
@@ -6578,7 +6584,7 @@ function invSettingHTML() {
     '<div class="row three">' + invPick("背景图", "c_hburl", hb.url, "image", "assets/hero-bg.jpg") + invF("压暗 0~0.85", "c_hbdim", hb.dim, "0.42") + invF("模糊 px", "c_hbblur", hb.blur, "0") + '</div>' +
     '<div class="row three">' + invSel("3D 图案", "c_hstype", hs.type || "particle-heart", INV_SHAPES) + invF("不透明度 0~1", "c_hsop", hs.opacity, "0.72") + invF("缩放", "c_hsscale", hs.scale, "1") + '</div>');
   h += invGroup("invMedia", "背景音乐与视频", "i-play", false,
-    invPick("背景音乐", "c_bgm", c.bgmUrl, "audio", "assets/bgm.wav") +
+    invPick("背景音乐", "c_bgm", c.bgmUrl, "audio", "assets/bgm.mp3") +
     invPick("故事视频（每行一个，按顺序 fallback）", "c_video", (sv.sources || []).join("\n"), "video", "assets/story.mp4", true) +
     invPick("视频占位图", "c_poster", sv.poster, "image", "assets/photos/xxx.jpg"));
   h += invGroup("invImgs", "相册与故事配图", "i-camera", false, invGalleryHTML(c) + invStoryImgHTML(c));
